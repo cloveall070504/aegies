@@ -1161,3 +1161,73 @@
 }
 .cc-send:hover:not(:disabled) { background: rgba(125, 211, 252, 1); }
 .cc-send:disabled { opacity: 0.4; cursor: default; }
+
+/* ---------- 手机演示二维码 ---------- */
+.nexus__qrbtn {
+  background: transparent;
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  color: var(--accent-cyan);
+  border-radius: 999px;
+  padding: 5px 15px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.nexus__qrbtn:hover {
+  background: rgba(0, 229, 255, 0.1);
+  border-color: rgba(0, 229, 255, 0.6);
+}
+.nexus-qr-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 8, 18, 0.7);
+  backdrop-filter: blur(6px);
+}
+.nexus-qr {
+  width: 320px;
+  max-width: 88vw;
+  padding: 22px 24px 20px;
+  border-radius: 18px;
+  background: #0f172a;
+  border: 1px solid rgba(0, 229, 255, 0.25);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+.nexus-qr__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.nexus-qr__title { font-size: 15px; font-weight: 600; color: #f1f5f9; }
+.nexus-qr__close {
+  background: transparent;
+  border: none;
+  color: rgba(241, 245, 249, 0.6);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.nexus-qr__close:hover { color: #f1f5f9; }
+.nexus-qr__hint { font-size: 12px; color: rgba(241, 245, 249, 0.6); margin: 0 0 14px; line-height: 1.5; }
+.nexus-qr__img { width: 240px; height: 240px; display: block; margin: 0 auto; border-radius: 12px; background: #fff; }
+.nexus-qr__fallback {
+  padding: 24px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  color: var(--accent-cyan);
+  font-size: 13px;
+  word-break: break-all;
+  line-height: 1.6;
+}
+.nexus-qr__addr {
+  margin: 12px 0 0;
+  font-size: 11px;
+  color: rgba(241, 245, 249, 0.45);
+  word-break: break-all;
+  line-height: 1.5;
+}

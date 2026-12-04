@@ -1,0 +1,26 @@
+<Slide>
+  <Box style={{ width: '100%', height: '100%', background: '#FFFFFF', padding: '56px 60px 50px 60px', flexDirection: 'column' }}>
+    <Text style={{ fontSize: 36, fontWeight: 'bold', color: '#1E4FA8', marginBottom: 12 }}>目录</Text>
+    <Text style={{ fontSize: 18, color: '#8B97A8', letterSpacing: 2, marginBottom: 36 }}>CONTENTS</Text>
+
+    <Box style={{ flexDirection: 'column', gap: 20, flex: 1 }}>
+      {[
+        { n: '01', t: '项目概述', d: '背景痛点 · 市场分析 · 用户场景' },
+        { n: '02', t: '核心架构', d: '规则引擎 · 反向 RAG · 双智能体 · 诚实降级' },
+        { n: '03', t: '产品与工程', d: '学生端 · 教师端 · 工程落地 · 现场演示' },
+        { n: '04', t: '总结与展望', d: '项目总结 · 下一步规划' },
+      ].map((item, idx) => (
+        <Box key={idx} style={{ flexDirection: 'row', alignItems: 'center', gap: 24, padding: '20px 28px', background: '#F7F9FC', borderRadius: 8 }}>
+          <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#1E4FA8', width: 90 }}>{item.n}</Text>
+          <Box style={{ width: 1, height: 44, background: '#D6DCE5' }} />
+          <Box style={{ flexDirection: 'column', flex: 1 }}>
+            <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#1A2230', marginBottom: 4 }}>{item.t}</Text>
+            <Text style={{ fontSize: 18, color: '#8B97A8' }}>{item.d}</Text>
+          </Box>
+        </Box>
+      ))}
+    </Box>
+
+    <Text style={{ fontSize: 14, color: '#8B97A8', textAlign: 'right' }}>ChemGuard · 化学实验安全 AI 实训平台</Text>
+  </Box>
+</Slide>

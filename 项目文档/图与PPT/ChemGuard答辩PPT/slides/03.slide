@@ -1,0 +1,12 @@
+<Slide>
+  <Box style={{ position: 'relative', width: '100%', height: '100%', background: '#0E3F8C', flexDirection: 'column', justifyContent: 'center', padding: '0 80px' }}>
+    <Text style={{ fontSize: 160, fontWeight: 'bold', color: 'rgba(255,255,255,0.14)', position: 'absolute', top: 40, left: 60 }}>01</Text>
+
+    <Text style={{ fontSize: 24, color: '#7FA8E0', letterSpacing: 4, marginBottom: 24 }}>CHAPTER 01</Text>
+    <Text style={{ fontSize: 52, fontWeight: 'bold', color: '#FFFFFF', marginBottom: 28 }}>项目概述</Text>
+    <Box style={{ width: 80, height: 4, background: '#3D7BD9', marginBottom: 28 }} />
+    <Text style={{ fontSize: 22, color: '#D6E4F8', lineHeight: 1.6 }}>
+      背景痛点 · 市场分析 · 用户场景
+    </Text>
+  </Box>
+</Slide>

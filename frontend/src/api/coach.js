@@ -101,6 +101,12 @@ export function coachVisionAsk({ frameDescription, question = '' }) {
   })
 }
 
+// 真实视觉识别（软硬件结合·方向②）：拍照 base64 上传，后端先经千问 VL 识别画面，
+// 再走规则引擎判定，返回 { available, must_warn, level, risk_score, consequence, correction, frame_description, tip }。
+export function visionCheck(imageBase64, { question = '' } = {}) {
+  return client.post('/vision/check', { image: imageBase64, question }, { timeout: 90000 })
+}
+
 export default {
   coachSocratic,
   coachHints,
@@ -117,4 +123,5 @@ export default {
   coachAward,
   coachVisionCheck,
   coachVisionAsk,
+  visionCheck,
 }

@@ -1,0 +1,52 @@
+<Slide>
+  <Box style={{ width: '100%', height: '100%', background: '#FFFFFF', padding: '48px 60px 50px 60px', flexDirection: 'column' }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1E4FA8' }}>诚实降级：AI 挂了也绝不编造</Text>
+      <Text style={{ fontSize: 15, color: '#8B97A8' }}>可用性保障</Text>
+    </Box>
+
+    <Box style={{ flexDirection: 'row', alignItems: 'stretch', gap: 24, flex: 1 }}>
+      <Box style={{ flex: 1, flexDirection: 'column', padding: '28px', background: '#F0F5FC', borderRadius: 8 }}>
+        <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 20 }}>正常模式</Text>
+        {[
+          '规则引擎命中风险点、定级、给结论',
+          '大模型润色后果与整改表达',
+          '双智能体校验，有分歧单独标注',
+          '前端标识「AI 模式」',
+        ].map((t, i) => (
+          <Box key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 }}>
+            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#3D7BD9' }}>✓</Text>
+            <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.4 }}>{t}</Text>
+          </Box>
+        ))}
+      </Box>
+
+      <Box style={{ flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: 80 }}>
+        <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#8B97A8' }}>→</Text>
+      </Box>
+
+      <Box style={{ flex: 1, flexDirection: 'column', padding: '28px', background: '#FFF5F5', borderRadius: 8 }}>
+        <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#D9534F', marginBottom: 20 }}>降级模式（AI 故障）</Text>
+        {[
+          '自动降级回规则引擎',
+          '结论依然准确、可溯源',
+          '前端明确标识「规则引擎模式」',
+          '不假装 AI 还在工作——诚实',
+        ].map((t, i) => (
+          <Box key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 }}>
+            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#D9534F' }}>⚠</Text>
+            <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.4 }}>{t}</Text>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+
+    <Box style={{ padding: '18px 24px', background: '#0E3F8C', borderRadius: 8, marginTop: 24 }}>
+      <Text style={{ fontSize: 21, color: '#FFFFFF', fontWeight: 'bold', lineHeight: 1.5 }}>
+        这是它跟「套壳 ChatGPT」项目最本质的区别——安全结论不依赖 AI 的「心情」。
+      </Text>
+    </Box>
+
+    <Text style={{ fontSize: 14, color: '#8B97A8', marginTop: 12, textAlign: 'right' }}>ChemGuard · 化学实验安全 AI 实训平台</Text>
+  </Box>
+</Slide>

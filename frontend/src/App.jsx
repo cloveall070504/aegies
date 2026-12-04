@@ -17,6 +17,7 @@ import Assignments from './pages/PC/Assignments'
 import SimTrain from './pages/PC/SimTrain'
 import TrainingReport from './pages/PC/TrainingReport'
 import TrainingOverview from './pages/PC/TrainingOverview'
+import VisionCam from './pages/Mobile/VisionCam'
 import TeacherWorkbench from './pages/PC/TeacherWorkbench'
 import StudentManagement from './pages/PC/StudentManagement'
 import SystemSettings from './pages/PC/SystemSettings'
@@ -79,6 +80,12 @@ export default function App() {
     <Routes>
       {/* 登录 */}
       <Route path="/login" element={<Login />} />
+
+      {/* 移动端 · 摄像头纠错（全屏，不加 PCLayout，手机直接访问） */}
+      <Route
+        path="/m/vision"
+        element={<Protected><VisionCam /></Protected>}
+      />
 
       {/* PC 端 */}
       <Route

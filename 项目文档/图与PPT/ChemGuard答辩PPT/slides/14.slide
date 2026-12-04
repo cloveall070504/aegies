@@ -1,0 +1,43 @@
+<Slide>
+  <Box style={{ width: '100%', height: '100%', background: '#FFFFFF', padding: '48px 60px 50px 60px', flexDirection: 'column' }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1E4FA8' }}>工程落地</Text>
+      <Text style={{ fontSize: 15, color: '#8B97A8' }}>不是只能本地跑的 demo</Text>
+    </Box>
+
+    <Box style={{ flexDirection: 'row', gap: 20, flex: 1 }}>
+      <Box style={{ flex: 1, flexDirection: 'column', padding: '22px', background: '#F7F9FC', borderRadius: 8 }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 14 }}>性能与并发</Text>
+        {['AI 调用全异步：asyncio.to_thread + 并发信号量 + 超时兜底', '并发护栏：限制同时打 AI 的请求数，避免打满线程池'].map((t, i) => (
+          <Text key={i} style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.5, marginBottom: 10 }}>· {t}</Text>
+        ))}
+      </Box>
+      <Box style={{ flex: 1, flexDirection: 'column', padding: '22px', background: '#F7F9FC', borderRadius: 8 }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 14 }}>安全</Text>
+        {['JWT + RBAC：三类角色权限隔离，防越权', '接口限流：按 IP 滑动窗口，登录 10 次/分钟等'].map((t, i) => (
+          <Text key={i} style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.5, marginBottom: 10 }}>· {t}</Text>
+        ))}
+      </Box>
+      <Box style={{ flex: 1, flexDirection: 'column', padding: '22px', background: '#F7F9FC', borderRadius: 8 }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 14 }}>可运维</Text>
+        {['健康检查 + 请求日志（X-Request-ID）', 'Alembic 迁移；SQLite WAL 支持并发写', '切 PostgreSQL 只需改连接串'].map((t, i) => (
+          <Text key={i} style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.5, marginBottom: 10 }}>· {t}</Text>
+        ))}
+      </Box>
+      <Box style={{ flex: 1, flexDirection: 'column', padding: '22px', background: '#F7F9FC', borderRadius: 8 }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 14 }}>部署</Text>
+        {['Docker Compose + Caddy 反代', '部署在阿里云 ECS', '进程守护 + 崩溃自愈'].map((t, i) => (
+          <Text key={i} style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.5, marginBottom: 10 }}>· {t}</Text>
+        ))}
+      </Box>
+    </Box>
+
+    <Box style={{ padding: '16px 24px', background: '#FFF5F5', borderRadius: 8, marginTop: 20 }}>
+      <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.5 }}>
+        <span style={{ fontWeight: 'bold', color: '#D9534F' }}>踩过的坑：</span>最初 AI 调用是同步的，学生推演时页面卡 3 秒；改成异步 + 超时兜底后，从「卡」变「秒回」。
+      </Text>
+    </Box>
+
+    <Text style={{ fontSize: 14, color: '#8B97A8', marginTop: 12, textAlign: 'right' }}>ChemGuard · 化学实验安全 AI 实训平台</Text>
+  </Box>
+</Slide>

@@ -1,0 +1,196 @@
+import { useRef, useState, useEffect, useCallback } from 'react'
+import { useNavigate } from 'react-router-dom'
+import useAuthStore from '../../store/authStore'
+import { visionCheck } from '../../api/coach'
+import '../../styles/mobile-vision.css'
+
+const LEVEL_LABEL = { high: '高风险', medium: '中风险', low: '低风险', none: '安全' }
+
+/**
+ * 移动端摄像头纠错页（软硬件结合 · 方向② 视觉 + 方向④ 伪 AR）。
+ *
+ * 专为手机设计：全屏取景、后置摄像头优先、大按钮，方便现场用手机演示。
+ * 链路与 PC 端一致：拍照 → base64 上传 /vision/check → 千问 VL 识别 → 规则引擎判定
+ * → 伪 AR 风险标签叠加在快照上。
+ */
+export default function VisionCam() {
+  const navigate = useNavigate()
+  const { token } = useAuthStore()
+  const videoRef = useRef(null)
+  const streamRef = useRef(null)
+  const [cameraOn, setCameraOn] = useState(false)
+  const [snapshot, setSnapshot] = useState('')
+  const [result, setResult] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [facing, setFacing] = useState('environment') // 后置优先
+
+  useEffect(() => {
+    if (!token) navigate('/login', { replace: true })
+  }, [token, navigate])
+
+  const stopCamera = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop())
+      streamRef.current = null
+    }
+    if (videoRef.current) videoRef.current.srcObject = null
+    setCameraOn(false)
+  }, [])
+
+  const startCamera = useCallback(async (mode = 'environment') => {
+    setError('')
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: mode },
+        audio: false,
+      })
+      streamRef.current = stream
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream
+        await videoRef.current.play().catch(() => {})
+      }
+      setCameraOn(true)
+      setFacing(mode)
+    } catch (e) {
+      const name = e && e.name
+      if (name === 'NotAllowedError' || name === 'SecurityError') {
+        setError('没有拿到摄像头权限，请在浏览器设置里允许摄像头后重试。')
+      } else if (name === 'OverconstrainedError') {
+        setError('当前朝向的摄像头不可用，请尝试切换前后摄像头。')
+      } else {
+        setError('无法打开摄像头：' + (e.message || '未知错误'))
+      }
+    }
+  }, [])
+
+  // 页面卸载时释放摄像头
+  useEffect(() => () => stopCamera(), [stopCamera])
+
+  const capture = () => {
+    const v = videoRef.current
+    if (!v || !v.videoWidth) return
+    const c = document.createElement('canvas')
+    c.width = v.videoWidth
+    c.height = v.videoHeight
+    c.getContext('2d').drawImage(v, 0, 0, c.width, c.height)
+    setSnapshot(c.toDataURL('image/jpeg', 0.85))
+    setResult(null)
+    setError('已拍下画面，点「分析风险」让 AI 自动识别。')
+  }
+
+  const analyze = async () => {
+    if (!snapshot) {
+      setError('请先拍照，再点分析。')
+      return
+    }
+    setLoading(true)
+    setError('')
+    try {
+      const res = await visionCheck(snapshot)
+      setResult(res)
+      if (res && res.available === false && res.tip) {
+        setError(res.tip)
+      }
+    } catch (e) {
+      setError('分析失败：' + (e.message || '网络错误'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const retake = () => {
+    setSnapshot('')
+    setResult(null)
+    setError('')
+  }
+
+  const switchCamera = () => {
+    const next = facing === 'environment' ? 'user' : 'environment'
+    stopCamera()
+    startCamera(next)
+  }
+
+  return (
+    <div className="mvc">
+      {/* 顶部栏 */}
+      <header className="mvc-top">
+        <button type="button" className="mvc-back" onClick={() => navigate(-1)} aria-label="返回">‹</button>
+        <span className="mvc-title">摄像头操作纠错</span>
+        <button type="button" className="mvc-topbtn" onClick={switchCamera} disabled={!cameraOn} aria-label="切换摄像头">⇄</button>
+      </header>
+
+      {/* 取景 / 快照区 */}
+      <div className="mvc-stage">
+        {!snapshot ? (
+          <>
+            <video ref={videoRef} className="mvc-video" playsInline muted autoPlay />
+            {!cameraOn && (
+              <div className="mvc-placeholder">
+                <div className="mvc-placeholder__icon">📷</div>
+                <p className="mvc-placeholder__text">开启摄像头，把手机对准你的实验操作</p>
+                <button type="button" className="mvc-btn mvc-btn--primary" onClick={() => startCamera('environment')}>开启后置摄像头</button>
+                <button type="button" className="mvc-btn mvc-btn--ghost" onClick={() => startCamera('user')}>用前置摄像头</button>
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="mvc-shot">
+            <img src={snapshot} alt="操作快照" className="mvc-snapshot" />
+            {/* 伪 AR 叠加层：风险标签浮在快照左上角 */}
+            {result && (
+              <div className={`mvc-ar ${result.must_warn ? 'mvc-ar--warn' : 'mvc-ar--safe'}`}>
+                <span className="mvc-ar__badge">{LEVEL_LABEL[result.level] || result.level}</span>
+                {result.risk_score != null && <span className="mvc-ar__score">风险分 {result.risk_score}</span>}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* 错误 / 提示 */}
+      {error && <div className="mvc-error">{error}</div>}
+
+      {/* AI 看到的画面 */}
+      {result && result.frame_description && (
+        <div className="mvc-desc">
+          <div className="mvc-desc__label">AI 看到的画面</div>
+          <div className="mvc-desc__text">{result.frame_description}</div>
+        </div>
+      )}
+
+      {/* 判定结果 */}
+      {result && (
+        <div className={`mvc-result ${result.must_warn ? 'mvc-result--warn' : 'mvc-result--safe'}`}>
+          {result.must_warn ? (
+            <>
+              <div className="mvc-result__badge">检测到风险（{LEVEL_LABEL[result.level] || result.level}）</div>
+              {result.consequence && <div className="mvc-result__conseq">后果：{result.consequence}</div>}
+              {result.correction && <div className="mvc-result__corr">纠正：{result.correction}</div>}
+              {!result.consequence && result.tip && <div className="mvc-result__tip">{result.tip}</div>}
+            </>
+          ) : (
+            <>
+              <div className="mvc-result__badge mvc-result__badge--ok">这一步看起来安全</div>
+              {result.tip && <div className="mvc-result__tip">{result.tip}</div>}
+            </>
+          )}
+        </div>
+      )}
+
+      {/* 底部操作栏 */}
+      <footer className="mvc-actions">
+        {!snapshot ? (
+          <button type="button" className="mvc-btn mvc-btn--primary mvc-btn--big" disabled={!cameraOn || loading} onClick={capture}>拍照</button>
+        ) : (
+          <>
+            <button type="button" className="mvc-btn mvc-btn--ghost mvc-btn--big" disabled={loading} onClick={retake}>重拍</button>
+            <button type="button" className="mvc-btn mvc-btn--primary mvc-btn--big" disabled={loading} onClick={analyze}>
+              {loading ? '识别中…' : '分析风险'}
+            </button>
+          </>
+        )}
+      </footer>
+    </div>
+  )
+}

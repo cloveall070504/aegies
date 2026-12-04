@@ -1,0 +1,39 @@
+<Slide>
+  <Box style={{ width: '100%', height: '100%', background: '#FFFFFF', padding: '48px 60px 50px 60px', flexDirection: 'column' }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28 }}>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1E4FA8' }}>市场分析</Text>
+      <Text style={{ fontSize: 15, color: '#8B97A8' }}>政策驱动 · 高速增长 · 竞争分散</Text>
+    </Box>
+
+    <Box style={{ flexDirection: 'row', gap: 24, marginBottom: 24 }}>
+      <Box style={{ flex: 1, flexDirection: 'column', padding: '24px', background: '#E8EFF8', borderRadius: 8 }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E4FA8', marginBottom: 12 }}>政策强驱动</Text>
+        <Text style={{ fontSize: 48, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1.1, marginBottom: 8 }}>200 <span style={{ fontSize: 20, color: '#4A5568', fontWeight: 'normal' }}>个示范性虚拟仿真实训基地</span></Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.5 }}>教育部到 2025 年目标，带动 1000 个区域基地；已认定 1200+ 门国家级虚拟仿真一流课程。</Text>
+      </Box>
+      <Box style={{ flex: 1, flexDirection: 'column', padding: '24px', background: '#F7F9FC', borderRadius: 8 }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E4FA8', marginBottom: 12 }}>市场规模与增速</Text>
+        <Box style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginBottom: 8 }}>
+          <Text style={{ fontSize: 48, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1 }}>186 <span style={{ fontSize: 20, color: '#4A5568', fontWeight: 'normal' }}>亿元</span></Text>
+          <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#D9534F', lineHeight: 1, paddingBottom: 6 }}>+32.7%</Text>
+        </Box>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.5 }}>教育智能实验室 2024 年规模；2030 年预测 680 亿。教育信息化大底座 2025 年约 5333 亿元。</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ flexDirection: 'row', gap: 24, flex: 1 }}>
+      <Box style={{ flex: 1, flexDirection: 'column', padding: '24px', background: '#F7F9FC', borderRadius: 8 }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E4FA8', marginBottom: 12 }}>竞争分散</Text>
+        <Text style={{ fontSize: 48, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1, marginBottom: 8 }}>26.5% <span style={{ fontSize: 20, color: '#4A5568', fontWeight: 'normal' }}>CR5</span></Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.5 }}>无垄断者，垂直切入有空间。供给正从「卖设备」转向「卖内容 + 平台 + 运维」。</Text>
+      </Box>
+      <Box style={{ flex: 1, flexDirection: 'column', padding: '24px', background: '#E8EFF8', borderRadius: 8 }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E4FA8', marginBottom: 12 }}>差异化定位</Text>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1A2230', lineHeight: 1.4, marginBottom: 12 }}>准 · 安全 · 轻 · 闭环</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.5 }}>在「通用 AI 不可靠、仿真软件不闭环、头部厂商重定制贵」的三重空隙里切入中学化学实验安全。</Text>
+      </Box>
+    </Box>
+
+    <Text style={{ fontSize: 14, color: '#8B97A8', marginTop: 12, textAlign: 'right' }}>数据来源：教育部、艾瑞咨询、华经产业研究院、QYResearch、硕远咨询</Text>
+  </Box>
+</Slide>

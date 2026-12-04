@@ -1,0 +1,36 @@
+<Slide>
+  <Box style={{ width: '100%', height: '100%', background: '#FFFFFF', padding: '48px 60px 50px 60px', flexDirection: 'column' }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1E4FA8' }}>核心架构：规则引擎当唯一事实源</Text>
+      <Text style={{ fontSize: 15, color: '#8B97A8' }}>核心设计 · 绝不编造</Text>
+    </Box>
+
+    <Text style={{ fontSize: 22, color: '#1A2230', lineHeight: 1.5, marginBottom: 24 }}>
+      大模型只负责把结论说得更自然一点，<span style={{ fontWeight: 'bold', color: '#D9534F' }}>安全结论由规则引擎确定、可溯源</span>。
+    </Text>
+
+    <Box style={{ flexDirection: 'row', alignItems: 'stretch', gap: 20, flex: 1 }}>
+      {[
+        { n: '1', t: '规则引擎', d: '95 个风险点、90 条「风险→后果→整改」映射、8 条因果时序规则。命中风险、定级、给后果与整改——确定性、可溯源。', c: '#1E4FA8', bg: '#E8EFF8' },
+        { n: '2', t: '反向 RAG', d: '先由规则引擎定风险点，再反查条款原文做溯源。结论由规则定，检索只负责「给证据」。', c: '#1E4FA8', bg: '#F0F5FC' },
+        { n: '3', t: '双智能体校验', d: 'Actor 生成判定 + Critic 挑毛病。有分歧单独标注，不闷头采信，宁可保守。', c: '#1E4FA8', bg: '#E8EFF8' },
+      ].map((item, idx) => (
+        <Box key={idx} style={{ flex: 1, flexDirection: 'column', padding: '24px', background: item.bg, borderRadius: 8 }}>
+          <Box style={{ width: 48, height: 48, borderRadius: 24, background: item.c, alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
+            <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#FFFFFF' }}>{item.n}</Text>
+          </Box>
+          <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1A2230', marginBottom: 12 }}>{item.t}</Text>
+          <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.5 }}>{item.d}</Text>
+        </Box>
+      ))}
+    </Box>
+
+    <Box style={{ padding: '18px 24px', background: '#0E3F8C', borderRadius: 8, marginTop: 24 }}>
+      <Text style={{ fontSize: 21, color: '#FFFFFF', fontWeight: 'bold', lineHeight: 1.5 }}>
+        兜底：大模型挂了、超时，自动降级回规则引擎，结论照样准确——绝不让安全结论靠 AI 瞎编。
+      </Text>
+    </Box>
+
+    <Text style={{ fontSize: 14, color: '#8B97A8', marginTop: 12, textAlign: 'right' }}>ChemGuard · 化学实验安全 AI 实训平台</Text>
+  </Box>
+</Slide>

@@ -1,0 +1,46 @@
+<Slide>
+  <Box style={{ width: '100%', height: '100%', background: '#FFFFFF', padding: '48px 60px 50px 60px', flexDirection: 'column' }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1E4FA8' }}>总结与展望</Text>
+      <Text style={{ fontSize: 15, color: '#8B97A8' }}>核心价值 · 下一步</Text>
+    </Box>
+
+    <Box style={{ flexDirection: 'row', gap: 20, flex: 1 }}>
+      <Box style={{ flex: 1, flexDirection: 'column', padding: '24px', background: '#F7F9FC', borderRadius: 8 }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 16 }}>核心价值</Text>
+        {[
+          '定位：切入政策驱动、责任驱动的实验安全刚需场景',
+          '技术：规则引擎 + 反向 RAG + 双智能体，准确性做成护城河',
+          '产品：画像、错题复习、组卷批改形成闭环',
+          '工程：异步、限流、健康检查、Docker 部署完整落地',
+        ].map((t, i) => (
+          <Box key={i} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 12 }}>
+            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1E4FA8' }}>•</Text>
+            <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.5, flex: 1 }}>{t}</Text>
+          </Box>
+        ))}
+      </Box>
+      <Box style={{ flex: 1, flexDirection: 'column', padding: '24px', background: '#F7F9FC', borderRadius: 8 }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 16 }}>下一步规划</Text>
+        {[
+          '场景扩充：从 chem_lab 覆盖更多真实化学实验',
+          'LLM 迁移：本地 Ollama → 通义千问 qwen-plus，提升判定上限',
+          '规模化：平滑迁移 PostgreSQL，支撑更高并发',
+        ].map((t, i) => (
+          <Box key={i} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 12 }}>
+            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1E4FA8' }}>•</Text>
+            <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.5, flex: 1 }}>{t}</Text>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+
+    <Box style={{ padding: '18px 24px', background: '#0E3F8C', borderRadius: 8, marginTop: 20 }}>
+      <Text style={{ fontSize: 21, color: '#FFFFFF', fontWeight: 'bold', lineHeight: 1.5 }}>
+        个人收获：场景决定架构——安全场景要求「准确性 + 可解释」，才有了「规则引擎兜底」这个设计。
+      </Text>
+    </Box>
+
+    <Text style={{ fontSize: 14, color: '#8B97A8', marginTop: 12, textAlign: 'right' }}>ChemGuard · 化学实验安全 AI 实训平台</Text>
+  </Box>
+</Slide>

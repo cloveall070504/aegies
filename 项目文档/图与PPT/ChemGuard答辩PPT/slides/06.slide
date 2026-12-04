@@ -1,0 +1,37 @@
+<Slide>
+  <Box style={{ width: '100%', height: '100%', background: '#FFFFFF', padding: '48px 60px 50px 60px', flexDirection: 'column' }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1E4FA8' }}>用户场景</Text>
+      <Text style={{ fontSize: 15, color: '#8B97A8' }}>三类用户 · 闭环打通</Text>
+    </Box>
+
+    <Box style={{ flexDirection: 'row', gap: 24, flex: 1 }}>
+      <Box style={{ flex: 1, flexDirection: 'column', padding: '24px', background: '#F7F9FC', borderRadius: 8 }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1E4FA8', marginBottom: 16 }}>学生</Text>
+        {['课前预习：模拟操作，点燃氢气前系统提示「未验纯会爆炸」', '错题复习：SM-2 记忆曲线在快遗忘时推送', '考前查漏：个人避错画像定位薄弱环节'].map((t, i) => (
+          <Text key={i} style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.5, marginBottom: 12 }}>· {t}</Text>
+        ))}
+      </Box>
+      <Box style={{ flex: 1, flexDirection: 'column', padding: '24px', background: '#F7F9FC', borderRadius: 8 }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1E4FA8', marginBottom: 16 }}>教师</Text>
+        {['布置作业 + 一键组卷：从题库自动抽题出卷', 'AI 预判分：规则引擎打草稿分，一键采纳', '班级风险画像：热力图定位全班高频错误'].map((t, i) => (
+          <Text key={i} style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.5, marginBottom: 12 }}>· {t}</Text>
+        ))}
+      </Box>
+      <Box style={{ flex: 1, flexDirection: 'column', padding: '24px', background: '#F7F9FC', borderRadius: 8 }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1E4FA8', marginBottom: 16 }}>管理员</Text>
+        {['系统兜底监控：AI 挂了自动降级规则引擎', '健康检查：实时查看引擎模式状态', '教学不受影响：故障时结论依然准确'].map((t, i) => (
+          <Text key={i} style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.5, marginBottom: 12 }}>· {t}</Text>
+        ))}
+      </Box>
+    </Box>
+
+    <Box style={{ padding: '16px 24px', background: '#E8EFF8', borderRadius: 8, marginTop: 20 }}>
+      <Text style={{ fontSize: 20, color: '#1E4FA8', fontWeight: 'bold', lineHeight: 1.5 }}>
+        闭环逻辑：学生练习数据自动回流到教师端和管理员端，形成「练习 → 画像 → 组卷 → 批改 → 再练习」的闭环。
+      </Text>
+    </Box>
+
+    <Text style={{ fontSize: 14, color: '#8B97A8', marginTop: 12, textAlign: 'right' }}>ChemGuard · 化学实验安全 AI 实训平台</Text>
+  </Box>
+</Slide>

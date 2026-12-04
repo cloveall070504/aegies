@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
+import QRCode from 'qrcode'
 import useAuthStore from '../../store/authStore'
 import useDigitalHumanStore from '../../store/digitalHumanStore'
 import { getAvatarStatus } from '../../api/avatar'
@@ -59,6 +60,8 @@ export default function Nexus() {
   const [ready, setReady] = useState(false)
   const [panelOpen, setPanelOpen] = useState(false)
   const [activeModule, setActiveModule] = useState('')
+  const [qrOpen, setQrOpen] = useState(false)
+  const [qrData, setQrData] = useState('')
   const navigate = useNavigate()
   const bgCanvasRef = useRef(null)
 
@@ -234,6 +237,25 @@ export default function Nexus() {
     navigate('/login', { replace: true })
   }
 
+  // 打开「手机演示」二维码：用当前页面 host（含协议，适配 http/https 与局域网 IP）拼出 /m/vision
+  const openQr = useCallback(async () => {
+    const base = window.location.origin
+    const url = `${base}/m/vision`
+    try {
+      const dataUrl = await QRCode.toDataURL(url, {
+        width: 240,
+        margin: 1,
+        color: { dark: '#0b1220', light: '#ffffff' },
+      })
+      setQrData(dataUrl)
+      setQrOpen(true)
+    } catch (e) {
+      // 二维码生成失败时，直接展示纯文本地址
+      setQrData('')
+      setQrOpen(true)
+    }
+  }, [])
+
   if (!token) return <Navigate to="/login" replace />
   if (user && user.role !== 'student') return <Navigate to="/dashboard" replace />
 
@@ -252,6 +274,9 @@ export default function Nexus() {
           {user?.display_name || user?.username}
           <em>学生</em>
         </span>
+        <button type="button" className="nexus__qrbtn" onClick={openQr}>
+          手机演示
+        </button>
         <button type="button" className="nexus__logout" onClick={onLogout}>
           退出
         </button>
@@ -277,6 +302,23 @@ export default function Nexus() {
 
       {/* 数字人常驻对话面板（文字输入兜底 + 气泡流 + 条款溯源） */}
       {ready && <CompanionChat module={activeModule} showSidebar={true} />}
+
+      {/* 手机演示二维码弹窗 */}
+      {qrOpen && (
+        <div className="nexus-qr-mask" onClick={() => setQrOpen(false)}>
+          <div className="nexus-qr" onClick={(e) => e.stopPropagation()}>
+            <div className="nexus-qr__head">
+              <span className="nexus-qr__title">手机摄像头演示</span>
+              <button type="button" className="nexus-qr__close" onClick={() => setQrOpen(false)} aria-label="关闭">×</button>
+            </div>
+            <p className="nexus-qr__hint">用手机扫一扫，打开摄像头实时识别实验操作</p>
+            {qrData
+              ? <img src={qrData} alt="手机演示二维码" className="nexus-qr__img" />
+              : <div className="nexus-qr__fallback">{window.location.origin}/m/vision</div>}
+            <p className="nexus-qr__addr">{window.location.origin}/m/vision</p>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
