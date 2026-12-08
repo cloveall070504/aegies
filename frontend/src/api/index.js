@@ -109,6 +109,8 @@ export const submitFeedback = (recordId, feedback, isMisjudge) =>
   client.post('/feedback/submit', { record_id: recordId, feedback: feedback || '', is_misjudge: !!isMisjudge })
 export const listPendingFeedback = (params) => client.get('/feedback/pending', { params: params || {} })
 export const resolveFeedback = (recordId, action) => client.post(`/feedback/${recordId}/resolve`, { action })
+// 数据反哺洞察（E 方案）：采集总量 / 误判数 / 等级分布 / Top 误判关键词（教师/管理员）
+export const getFeedbackInsights = () => client.get('/feedback/insights')
 
 // 统一解包辅助：响应拦截器已把 {code,message,data} 解包为 body.data，
 // 但不同接口 data 形态不一（数组 / {list,total} / {items}），历史代码出现过

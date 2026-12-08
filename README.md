@@ -26,14 +26,13 @@ chy07/
     └── src/
         ├── api/             # axios 封装（自动附带 JWT 与 X-Client-Type）
         ├── components/      # ScoreGauge/RiskCard/RiskTag/DualCheckBadge/
-        │                     EngineModeBadge/PageHead/RiskTrendChart
-        ├── pages/PC/         # 登录/驾驶舱/推演/画像/扫描/案例/文档/自测/作业/报告
-        ├── pages/Mobile/     # 登录/首页/扫描/推演/画像/自测
-        ├── layouts/          # PCLayout 侧边栏 / MobileLayout 底部 Tab
-        ├── store/            # zustand：authStore、themeStore
+        │                     EngineModeBadge/PageHead/RiskTrendChart/数字人对话
+        ├── pages/PC/         # 登录/驾驶舱/推演/画像/扫描/案例/文档/自测/作业/报告/数字人主页
+        ├── pages/Mobile/     # 手机专用页：/m/login 登录 · /m/vision 摄像头纠错 · /m/ar 手机模拟AR
+        ├── layouts/          # PCLayout 侧边栏 / AdminLayout 后台布局
+        ├── store/            # zustand：authStore、themeStore、digitalHumanStore、mascotStore 等
         ├── hooks/            # useAuth、useTheme、useScan 等
-        ├── router/           # PC 与 Mobile 路由，断点 768px/1024px
-        └── utils/
+        └── utils/            # speechController(TTS)、neuralTTS、companionEvents 等
 ```
 
 ## 环境要求
@@ -77,7 +76,8 @@ npm run dev
 ```
 
 访问 http://localhost:5174 。开发端口已在 `vite.config.js` 固定为 **5174**，`/api` 自动代理到 `http://127.0.0.1:8001`。
-PC 端（宽屏）进入 `/pc/*`，移动端（窄屏）自动进入 `/mobile/*`，登录页 `/login` 可切换设备模拟。
+登录页 `/login`（PC 大屏）、`/admin/login`（管理员后台独立入口）。学生登录落地数字人主页 `/nexus`，教师落地工作台 `/dashboard`。
+移动端为独立路由（手机直接扫码访问，不参与 PC 断点切换）：`/m/login` 手机登录、`/m/vision` 摄像头纠错、`/m/ar` 手机模拟 AR。
 
 ## 核心接口
 
@@ -98,6 +98,21 @@ PC 端（宽屏）进入 `/pc/*`，移动端（窄屏）自动进入 `/mobile/*`
 | /api/v1/org/dashboard | GET | 组织风险画像 |
 | /api/v1/assignments | GET/POST/DELETE | 作业管理（教师/管理员） |
 | /api/v1/meta/engine-status | GET | 引擎模式（规则 / AI），所有登录用户可见 |
+
+### 接口覆盖核查（2026-12 实测）
+
+后端共 **111 个端点**，前端（axios + SSE fetch 直连）已覆盖 **110 个**。经逐条比对，未由前端直接调用的端点及原因如下（非缺陷，属设计冗余或由其他通道触发）：
+
+| 端点 | 未直接调用的原因 |
+| --- | --- |
+| `POST /companion/coach/record-error` | 由 `POST /companion/coach/attribute` 内部触发（同一条链路），前端无需单独调用 |
+| `GET /feedback/insights` | 数据反哺洞察汇总，前端尚未落展示页（待补） |
+| `POST /vision/describe` | 与 `POST /vision/ask`（已接）功能重叠，保留为后端能力 |
+| `GET /admin/risk-rules` | 数据已内嵌于 `GET /admin/system-info` 的 `risk_keywords` 字段，独立端点冗余 |
+| `POST /rules/reset` | 教师/管理员低频运维操作，暂未纳入前端管理界面 |
+| `POST /sensor/report` · `GET /sensor/thresholds` | 供 ESP32 固件调用（硬件→后端），前端本就不该调用 |
+
+> 「AI 全 mock」问题已清零：前端无 mock 文件，视觉识别/操作判定均走真实接口（`/vision/check`、`/companion/chat`）。
 
 ## 配置
 

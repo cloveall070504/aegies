@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   listRiskPoints, createRiskPoint, updateRiskPoint, deleteRiskPoint, reviewRiskPoint,
-  listPendingFeedback, resolveFeedback,
+  listPendingFeedback, resolveFeedback, getFeedbackInsights,
 } from '../../api'
 import RiskTag from '../../components/RiskTag'
 import ScoreBreakdown from '../../components/ScoreBreakdown'
@@ -84,6 +84,11 @@ export default function RiskPointManagement() {
   const [fError, setFError] = useState('')
   const [modalRec, setModalRec] = useState(null)
 
+  // ===== 数据洞察 =====
+  const [insights, setInsights] = useState(null)
+  const [iLoading, setILoading] = useState(false)
+  const [iError, setIError] = useState('')
+
   const loadPoints = (kw = keyword, src = source, rv = reviewed) => {
     setPLoading(true); setPError('')
     listRiskPoints({ keyword: kw, source: src, reviewed: rv, page: 1, page_size: 100 })
@@ -98,10 +103,18 @@ export default function RiskPointManagement() {
       .catch((e) => setFError(e.message))
       .finally(() => setFLoading(false))
   }
+  const loadInsights = () => {
+    setILoading(true); setIError('')
+    getFeedbackInsights()
+      .then((d) => setInsights(d))
+      .catch((e) => setIError(e.message))
+      .finally(() => setILoading(false))
+  }
 
   useEffect(() => {
     if (tab === 'points') loadPoints()
-    else loadFeedbacks()
+    else if (tab === 'feedback') loadFeedbacks()
+    else loadInsights()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab])
 
@@ -149,6 +162,7 @@ export default function RiskPointManagement() {
           <button className={tab === 'feedback' ? 'active' : ''} onClick={() => setTab('feedback')}>
              💬 学生反馈{isAdmin ? '' : ''}{fTotal > 0 ? `（${fTotal}）` : ''}
           </button>
+          <button className={tab === 'insights' ? 'active' : ''} onClick={() => setTab('insights')}>📊 数据洞察</button>
         </div>
       </div>
 
@@ -157,7 +171,9 @@ export default function RiskPointManagement() {
         <span className="muted" style={{ fontSize: 13 }}>
           {tab === 'points'
             ? '教师维护风险知识库：内置种子可直接编辑（进入待审核），自建风险点需审核后生效，全程可解释'
-            : '学生推演中可「质疑判定」，教师在此审核并优化规则，形成错误回流闭环'}
+            : tab === 'feedback'
+              ? '学生推演中可「质疑判定」，教师在此审核并优化规则，形成错误回流闭环'
+              : '数据反哺洞察：扫描采集统计与高频误判模式，定位疑似规则缺口'}
         </span>
       </div>
 
@@ -294,6 +310,69 @@ export default function RiskPointManagement() {
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ===== Tab 3: 数据洞察（数据反哺 · E 方案） ===== */}
+      {tab === 'insights' && (
+        <div>
+          {iLoading ? (
+            <div className="card"><div className="skeleton" style={{ height: 120 }} /></div>
+          ) : iError ? (
+            <div className="alert alert-error">{iError}</div>
+          ) : !insights ? (
+            <div className="card empty"><div className="empty-icon">📊</div><div className="empty-text">暂无洞察数据</div></div>
+          ) : (
+            <div>
+              {/* 顶部指标卡 */}
+              <div className="stat-row" style={{ marginBottom: 16 }}>
+                <div className="card stat-card"><div className="muted">采集总量</div><div className="stat-num">{insights.total_records ?? 0}</div></div>
+                <div className="card stat-card"><div className="muted">误判反馈</div><div className="stat-num">{insights.misjudge_count ?? 0}</div></div>
+                <div className="card stat-card"><div className="muted">高危记录</div><div className="stat-num" style={{ color: 'var(--red)' }}>{insights.by_level?.high ?? 0}</div></div>
+                <div className="card stat-card"><div className="muted">中危记录</div><div className="stat-num" style={{ color: 'var(--yellow)' }}>{insights.by_level?.medium ?? 0}</div></div>
+                <div className="card stat-card"><div className="muted">安全记录</div><div className="stat-num" style={{ color: 'var(--green)' }}>{insights.by_level?.none ?? 0}</div></div>
+              </div>
+
+              {/* 等级分布 */}
+              <div className="card" style={{ marginBottom: 16 }}>
+                <h3 className="section-title"><span className="dot" />风险等级分布</h3>
+                <div style={{ display: 'flex', gap: 8, height: 26, borderRadius: 8, overflow: 'hidden' }}>
+                  {[['high', '高危', 'var(--red)'], ['medium', '中危', 'var(--yellow)'], ['low', '低危', '#60a5fa'], ['none', '安全', 'var(--green)']].map(([k, l, c]) => {
+                    const v = insights.by_level?.[k] ?? 0
+                    const total = Math.max(1, insights.total_records || 0)
+                    const pct = Math.round((v / total) * 100)
+                    return (
+                      <div key={k} style={{ flex: v || 0, minWidth: v ? 20 : 0, background: c, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0b1220', fontSize: 11, fontWeight: 700, transition: 'flex 0.3s' }}>
+                        {v > 0 ? `${l} ${v}` : ''}
+                      </div>
+                    )
+                  })}
+                </div>
+                <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>按风险等级分布的操作记录占比（红色=高危、黄色=中危、蓝=低危、绿=安全）</div>
+              </div>
+
+              {/* Top 误判关键词 */}
+              <div className="card">
+                <h3 className="section-title"><span className="dot" />高频误判模式（疑似规则缺口）</h3>
+                {(!insights.top_misjudge_keywords || insights.top_misjudge_keywords.length === 0) ? (
+                  <div className="muted" style={{ fontSize: 13 }}>暂无数据 —— 学生质疑判定的记录会在此聚合，帮助发现规则引擎未覆盖的高频动作。</div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {insights.top_misjudge_keywords.map((it, i) => (
+                      <div key={it.keyword} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                        <span style={{ width: 24, textAlign: 'center', color: 'var(--muted)', fontSize: 12, fontWeight: 700 }}>{i + 1}</span>
+                        <span style={{ flex: '1 1 200px', fontSize: 13 }}>{it.keyword}</span>
+                        <div style={{ flex: '2 1 260px', height: 12, background: 'var(--card-2)', borderRadius: 999, overflow: 'hidden' }}>
+                          <div style={{ width: `${Math.min(100, (it.count / insights.top_misjudge_keywords[0].count) * 100)}%`, height: '100%', background: 'linear-gradient(90deg, #f59e0b, #ef4444)', borderRadius: 999 }} />
+                        </div>
+                        <span className="badge" style={{ minWidth: 44, textAlign: 'center' }}>{it.count} 次</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </div>
