@@ -1,0 +1,61 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 60 }}>
+  {/* 页眉 */}
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+    <Box style={{ width: 44, height: 44, borderRadius: 8, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#ffffff' }}>02</Text>
+    </Box>
+    <Box>
+      <Text style={{ fontSize: 14, color: '#3D7BD9', letterSpacing: 2 }}>接线 · 明火</Text>
+      <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#1A2230', marginTop: 4 }}>火焰传感器接线</Text>
+    </Box>
+  </Box>
+  <Box style={{ width: 1160, height: 1, background: '#E5E7EB', marginBottom: 28 }} />
+
+  <Box style={{ flexDirection: 'row', gap: 40 }}>
+    {/* 左：接线图 SVG */}
+    <Box style={{ width: 520, alignItems: 'center', justifyContent: 'center' }}>
+      <svg width={500} height={400} viewBox='0 0 500 400'>
+        {/* ESP32 板 */}
+        <rect x='330' y='120' width='120' height='220' rx='10' fill='#0E3F8C' />
+        <text x='390' y='220' textAnchor='middle' fill='#ffffff' fontSize='16' fontWeight='bold'>ESP32</text>
+        {/* 火焰模块 */}
+        <rect x='90' y='140' width='110' height='110' rx='8' fill='#1E4FA8' />
+        <text x='145' y='190' textAnchor='middle' fill='#FFC107' fontSize='32' fontWeight='bold'>🔥</text>
+        <rect x='90' y='250' width='110' height='12' rx='2' fill='#5B82C7' />
+        {/* 三根线 VCC/DO/GND */}
+        <line x1='115' y1='256' x2='330' y2='170' stroke='#D9534F' strokeWidth='3' />
+        <line x1='145' y1='256' x2='335' y2='210' stroke='#E5A800' strokeWidth='3' />
+        <line x1='175' y1='256' x2='330' y2='260' stroke='#4A5568' strokeWidth='3' />
+        {/* 标注 */}
+        <text x='330' y='155' textAnchor='middle' fill='#D9534F' fontSize='13' fontWeight='bold'>5V</text>
+        <text x='330' y='285' textAnchor='middle' fill='#4A5568' fontSize='13' fontWeight='bold'>GND</text>
+        <text x='95' y='330' textAnchor='middle' fill='#E5A800' fontSize='13' fontWeight='bold'>GPIO5</text>
+        <text x='145' y='296' textAnchor='middle' fill='#8B97A8' fontSize='12'>AO 不接</text>
+      </svg>
+    </Box>
+
+    {/* 右：说明 */}
+    <Box style={{ flex: 1, gap: 20, justifyContent: 'center' }}>
+      <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1A2230' }}>用 DO 数字量输出</Text>
+      {[
+        { c: '#D9534F', w: 'VCC', t: '接 5V（按模块丝印标注）' },
+        { c: '#E5A800', w: 'DO 数字量', t: '接 GPIO5' },
+        { c: '#4A5568', w: 'GND', t: '接 GND（共地）' },
+      ].map((item, i) => (
+        <Box key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, padding: '14px 20px', background: '#F7F9FC', borderRadius: 10 }}>
+          <Box style={{ width: 14, height: 14, borderRadius: 7, background: item.c }} />
+          <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1A2230', width: 130 }}>{item.w}</Text>
+          <Text style={{ fontSize: 17, color: '#4A5568' }}>{item.t}</Text>
+        </Box>
+      ))}
+
+      {/* 提醒 */}
+      <Box style={{ padding: '16px 20px', background: '#E6EFF8', borderRadius: 10, borderLeft: '4px solid #1E4FA8' }}>
+        <Text style={{ fontSize: 16, color: '#0E3F8C', fontWeight: 'bold', marginBottom: 6 }}>极性注意</Text>
+        <Text style={{ fontSize: 15, color: '#1A2230', lineHeight: 1.6 }}>
+          默认「检测到火 = DO 输出 <span style={{ fontWeight: 'bold' }}>低电平（0）</span>」。不同模块极性可能相反，不触发时把固件里的 <span style={{ fontWeight: 'bold' }}>== 0 改成 == 1</span>。
+        </Text>
+      </Box>
+    </Box>
+  </Box>
+</Slide>

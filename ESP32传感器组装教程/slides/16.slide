@@ -1,0 +1,33 @@
+<Slide style={{ width: 1280, height: 720, background: '#0E3F8C', padding: 0, position: 'relative' }}>
+  {/* 顶部主色横条 */}
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+
+  {/* 装饰圆环 */}
+  <Box style={{ position: 'absolute', right: 60, top: 60, width: 320, height: 320, borderRadius: 160, border: '2px solid rgba(255,255,255,0.12)' }} />
+  <Box style={{ position: 'absolute', right: 120, top: 120, width: 200, height: 200, borderRadius: 100, border: '2px solid rgba(255,255,255,0.10)' }} />
+  <Box style={{ position: 'absolute', left: 60, bottom: 60, width: 300, height: 300, borderRadius: 150, background: 'rgba(61,123,217,0.15)' }} />
+
+  {/* 主内容 */}
+  <Box style={{ position: 'absolute', left: 90, top: 0, width: 1100, height: 720, justifyContent: 'center', gap: 24 }}>
+    <Box style={{ width: 64, height: 64, borderRadius: 16, background: '#3D7BD9', justifyContent: 'center', alignItems: 'center', marginBottom: 8 }}>
+      <FAIcon name='check' style={{ fill: '#ffffff', width: 32, height: 32 }} />
+    </Box>
+    <Text style={{ fontSize: 52, fontWeight: 'bold', color: '#ffffff', lineHeight: 1.2 }}>组装完成</Text>
+    <Text style={{ fontSize: 30, color: '#FFC107', fontWeight: 'bold' }}>跑通真实数据，让实验更安全</Text>
+    <Text style={{ fontSize: 20, color: '#A9C3E8', lineHeight: 1.6 }}>
+      三个传感器 · 一块开发板 · 一条上报链路 · 一个规则引擎
+    </Text>
+
+    <Box style={{ flexDirection: 'row', gap: 16, marginTop: 16 }}>
+      <Box style={{ padding: '8px 18px', borderRadius: 18, background: 'rgba(255,255,255,0.12)' }}>
+        <Text style={{ fontSize: 14, color: '#E6EFF8' }}>温度 ≥ 80℃ 告警</Text>
+      </Box>
+      <Box style={{ padding: '8px 18px', borderRadius: 18, background: 'rgba(255,255,255,0.12)' }}>
+        <Text style={{ fontSize: 14, color: '#E6EFF8' }}>气体 ≥ 10%LEL 告警</Text>
+      </Box>
+      <Box style={{ padding: '8px 18px', borderRadius: 18, background: 'rgba(255,255,255,0.12)' }}>
+        <Text style={{ fontSize: 14, color: '#E6EFF8' }}>明火即时告警</Text>
+      </Box>
+    </Box>
+  </Box>
+</Slide>

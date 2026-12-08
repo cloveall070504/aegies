@@ -1,0 +1,67 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 60 }}>
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+    <Box style={{ width: 44, height: 44, borderRadius: 8, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#ffffff' }}>03</Text>
+    </Box>
+    <Box>
+      <Text style={{ fontSize: 14, color: '#3D7BD9', letterSpacing: 2 }}>核心模块 · 软硬结合</Text>
+      <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#1A2230', marginTop: 4 }}>手机摄像头：拍照即判危险</Text>
+    </Box>
+  </Box>
+  <Box style={{ width: 1160, height: 1, background: '#E5E7EB', marginBottom: 28 }} />
+
+  {/* 识别链路 SVG */}
+  <svg width={1160} height={240} viewBox='0 0 1160 240'>
+    {[
+      { x: 30, label: '手机摄像头', sub: '扫码进 /m/vision', c: '#1E4FA8' },
+      { x: 270, label: '拍照上传', sub: 'base64 传后端', c: '#1E4FA8' },
+      { x: 510, label: '千问 VL 识图', sub: 'qwen3-vl-plus', c: '#3D7BD9' },
+      { x: 750, label: '规则引擎判定', sub: '唯一真相源', c: '#3D7BD9' },
+      { x: 990, label: '伪 AR 叠加', sub: '危险/安全标记', c: '#C7586B' },
+    ].map((n, i) => (
+      <g key={i}>
+        <rect x={n.x} y='70' width='220' height='90' rx='14' fill={n.c} />
+        <text x={n.x + 110} y='110' textAnchor='middle' fill='#ffffff' fontSize='19' fontWeight='bold'>{n.label}</text>
+        <text x={n.x + 110} y='136' textAnchor='middle' fill='#E6EFF8' fontSize='13'>{n.sub}</text>
+        {i < 4 && (
+          <g>
+            <line x1={n.x + 220} y1='115' x2={n.x + 250} y2='115' stroke='#3D7BD9' strokeWidth='3' />
+            <polygon points={(n.x + 250) + ',115 ' + (n.x + 238) + ',108 ' + (n.x + 238) + ',122'} fill='#3D7BD9' />
+          </g>
+        )}
+      </g>
+    ))}
+    <text x='580' y='210' textAnchor='middle' fill='#4A5568' fontSize='16'>图片先由 VL「看懂画面」转成行为描述，风险判定仍交给确定性规则引擎</text>
+  </svg>
+
+  {/* 三个亮点 */}
+  <Box style={{ flexDirection: 'row', gap: 20, marginTop: 24 }}>
+    <Box style={{ flex: 1, padding: 20, background: '#F7F9FC', borderRadius: 12, gap: 10 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <FAIcon name='camera' style={{ fill: '#1E4FA8', width: 24, height: 24 }} />
+        <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A2230' }}>移动端摄像头页</Text>
+      </Box>
+      <Text style={{ fontSize: 14, color: '#4A5568', lineHeight: 1.55 }}>
+        数字人主页放二维码入口，扫码直达 <span style={{ fontFamily: 'Courier New', color: '#1E4FA8' }}>/m/vision</span>，后置摄像头优先，实时取景。
+      </Text>
+    </Box>
+    <Box style={{ flex: 1, padding: 20, background: '#F7F9FC', borderRadius: 12, gap: 10 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <FAIcon name='layer-group' style={{ fill: '#1E4FA8', width: 24, height: 24 }} />
+        <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A2230' }}>伪 AR 叠加</Text>
+      </Box>
+      <Text style={{ fontSize: 14, color: '#4A5568', lineHeight: 1.55 }}>
+        识别结果直接叠加在画面上：危险标红、安全标绿，不用跳转就能看到判断结论。
+      </Text>
+    </Box>
+    <Box style={{ flex: 1, padding: 20, background: '#F7F9FC', borderRadius: 12, gap: 10 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <FAIcon name='shield-alt' style={{ fill: '#1E4FA8', width: 24, height: 24 }} />
+        <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A2230' }}>诚实降级</Text>
+      </Box>
+      <Text style={{ fontSize: 14, color: '#4A5568', lineHeight: 1.55 }}>
+        VL 识别失败时返回 available=False 并如实提示，不假装能看——与文字/语音/传感器共用同一规则引擎。
+      </Text>
+    </Box>
+  </Box>
+</Slide>

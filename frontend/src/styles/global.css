@@ -761,10 +761,10 @@ select option:hover, select option:checked { background-color: var(--primary-wea
 .login-quick { display: flex; gap: 8px; flex-wrap: wrap; }
 .login-quick .chip-btn { flex: 1; justify-content: center; }
 
-@media (max-width: 880px) {
-  .login-split { grid-template-columns: 1fr; }
+@media (max-width: 1024px) {
+  .login-split { grid-template-columns: 1fr; overflow-y: auto; }
   .login-aside { display: none; }
-  .login-main { min-height: 100vh; }
+  .login-main { min-height: 100vh; padding: 24px 16px; }
 }
 
 .loading-dot {

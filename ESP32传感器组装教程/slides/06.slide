@@ -1,0 +1,70 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 60 }}>
+  {/* 页眉 */}
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+    <Box style={{ width: 44, height: 44, borderRadius: 8, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#ffffff' }}>02</Text>
+    </Box>
+    <Box>
+      <Text style={{ fontSize: 14, color: '#3D7BD9', letterSpacing: 2 }}>接线 · 温度</Text>
+      <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#1A2230', marginTop: 4 }}>DS18B20 温度传感器接线</Text>
+    </Box>
+  </Box>
+  <Box style={{ width: 1160, height: 1, background: '#E5E7EB', marginBottom: 28 }} />
+
+  <Box style={{ flexDirection: 'row', gap: 40 }}>
+    {/* 左：接线图 SVG */}
+    <Box style={{ width: 520, alignItems: 'center', justifyContent: 'center' }}>
+      <svg width={500} height={400} viewBox='0 0 500 400'>
+        {/* ESP32 板 */}
+        <rect x='300' y='120' width='120' height='220' rx='10' fill='#0E3F8C' />
+        <text x='360' y='220' textAnchor='middle' fill='#ffffff' fontSize='16' fontWeight='bold'>ESP32</text>
+        {/* DS18B20 探头 */}
+        <circle cx='120' cy='150' r='36' fill='#1E4FA8' />
+        <text x='120' y='145' textAnchor='middle' fill='#ffffff' fontSize='12' fontWeight='bold'>DS18</text>
+        <text x='120' y='162' textAnchor='middle' fill='#ffffff' fontSize='12' fontWeight='bold'>B20</text>
+        <rect x='110' y='186' width='20' height='60' rx='4' fill='#5B82C7' />
+        {/* 三条线 */}
+        <line x1='120' y1='246' x2='120' y2='300' stroke='#D9534F' strokeWidth='3' />
+        <line x1='145' y1='246' x2='145' y2='300' stroke='#E5A800' strokeWidth='3' />
+        <line x1='170' y1='246' x2='170' y2='300' stroke='#4A5568' strokeWidth='3' />
+        {/* 红线 VCC -> 3.3V */}
+        <line x1='120' y1='300' x2='300' y2='160' stroke='#D9534F' strokeWidth='3' />
+        {/* 黄线 DATA -> GPIO4 */}
+        <line x1='145' y1='300' x2='305' y2='200' stroke='#E5A800' strokeWidth='3' />
+        {/* 白线 GND -> GND */}
+        <line x1='170' y1='300' x2='300' y2='260' stroke='#4A5568' strokeWidth='3' />
+        {/* 上拉电阻（黄线中段接到红线上） */}
+        <rect x='235' y='190' width='50' height='18' rx='6' fill='#FFC107' transform='rotate(-30 260 199)' />
+        <text x='260' y='240' textAnchor='middle' fill='#D9534F' fontSize='13' fontWeight='bold'>4.7kΩ</text>
+        {/* 标注 */}
+        <text x='300' y='145' textAnchor='middle' fill='#D9534F' fontSize='13' fontWeight='bold'>3.3V</text>
+        <text x='300' y='285' textAnchor='middle' fill='#4A5568' fontSize='13' fontWeight='bold'>GND</text>
+        <text x='140' y='330' textAnchor='middle' fill='#E5A800' fontSize='13' fontWeight='bold'>GPIO4</text>
+      </svg>
+    </Box>
+
+    {/* 右：分步说明 */}
+    <Box style={{ flex: 1, gap: 20, justifyContent: 'center' }}>
+      <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1A2230' }}>三根线，一一对应</Text>
+      {[
+        { c: '#D9534F', w: '红线 VCC', t: '接 ESP32 的 3.3V' },
+        { c: '#E5A800', w: '黄线 DATA', t: '接 GPIO4（数据线）' },
+        { c: '#4A5568', w: '白线 GND', t: '接 GND（共地）' },
+      ].map((item, i) => (
+        <Box key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, padding: '14px 20px', background: '#F7F9FC', borderRadius: 10 }}>
+          <Box style={{ width: 14, height: 14, borderRadius: 7, background: item.c }} />
+          <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1A2230', width: 120 }}>{item.w}</Text>
+          <Text style={{ fontSize: 17, color: '#4A5568' }}>{item.t}</Text>
+        </Box>
+      ))}
+
+      {/* 关键提醒 */}
+      <Box style={{ padding: '16px 20px', background: '#F9ECEE', borderRadius: 10, borderLeft: '4px solid #D9534F' }}>
+        <Text style={{ fontSize: 16, color: '#7C1428', fontWeight: 'bold', marginBottom: 6 }}>⚠ 关键：4.7kΩ 上拉电阻</Text>
+        <Text style={{ fontSize: 15, color: '#5A4A50', lineHeight: 1.5 }}>
+          黄线（DATA）和红线（3.3V）之间必须接一颗 4.7kΩ 电阻。缺了它，读到的温度会是 -127（无效值）。
+        </Text>
+      </Box>
+    </Box>
+  </Box>
+</Slide>

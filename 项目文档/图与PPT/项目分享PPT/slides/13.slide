@@ -1,0 +1,70 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 60 }}>
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+    <Box style={{ width: 44, height: 44, borderRadius: 8, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#ffffff' }}>04</Text>
+    </Box>
+    <Box>
+      <Text style={{ fontSize: 14, color: '#3D7BD9', letterSpacing: 2 }}>内容生成亮点</Text>
+      <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#1A2230', marginTop: 4 }}>报告自动生成：数据变图表</Text>
+    </Box>
+  </Box>
+  <Box style={{ width: 1160, height: 1, background: '#E5E7EB', marginBottom: 28 }} />
+
+  {/* 生成流程 */}
+  <Box style={{ flexDirection: 'row', gap: 20, marginBottom: 28 }}>
+    {[
+      { n: '1', t: '数据自动汇总', d: '推演/自测/培训记录', c: '#1E4FA8' },
+      { n: '2', t: '聚合统计', d: '风险分布/趋势/对比', c: '#3D7BD9' },
+      { n: '3', t: '自动绘图', d: '饼图/折线/柱状图', c: '#3D7BD9' },
+      { n: '4', t: '生成 PDF', d: 'reportlab 排版', c: '#1E4FA8' },
+      { n: '5', t: '一键下载', d: '个人/组织报告', c: '#C7586B' },
+    ].map((n, i) => (
+      <Box key={i} style={{ flex: 1, alignItems: 'center', gap: 8 }}>
+        <Box style={{ width: 44, height: 44, borderRadius: 22, background: n.c, justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#ffffff' }}>{n.n}</Text>
+        </Box>
+        <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#1A2230', textAlign: 'center' }}>{n.t}</Text>
+        <Text style={{ fontSize: 12, color: '#4A5568', textAlign: 'center' }}>{n.d}</Text>
+      </Box>
+    ))}
+  </Box>
+
+  {/* 三类图表 */}
+  <Box style={{ flexDirection: 'row', gap: 24, marginBottom: 20 }}>
+    {[
+      { icon: 'chart-pie', t: '风险分布饼图', d: '高危/中危/低危占比一目了然' },
+      { icon: 'chart-line', t: '风险趋势折线图', d: '最近 20 次风险分走向（越低越好）' },
+      { icon: 'chart-bar', t: '培训前后对比柱状图', d: '培训前后风险分变化，看提升多少' },
+    ].map((item, i) => (
+      <Box key={i} style={{ flex: 1, padding: 20, background: '#F7F9FC', borderRadius: 12, gap: 10 }}>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <FAIcon name={item.icon} style={{ fill: '#1E4FA8', width: 24, height: 24 }} />
+          <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A2230' }}>{item.t}</Text>
+        </Box>
+        <Text style={{ fontSize: 14, color: '#4A5568', lineHeight: 1.5 }}>{item.d}</Text>
+      </Box>
+    ))}
+  </Box>
+
+  {/* 亮点总结 */}
+  <Box style={{ flexDirection: 'row', gap: 24 }}>
+    <Box style={{ flex: 1, padding: 20, background: '#E6EFF8', borderRadius: 12, gap: 10 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <FAIcon name='file-pdf' style={{ fill: '#1E4FA8', width: 24, height: 24 }} />
+        <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#0E3F8C' }}>零依赖出图</Text>
+      </Box>
+      <Text style={{ fontSize: 14, color: '#1A2230', lineHeight: 1.55 }}>
+        用 reportlab 内置图表组件（Pie / LinePlot / BarChart）直接画图，不引入额外图表库，PDF 里图表和文字一体生成。
+      </Text>
+    </Box>
+    <Box style={{ flex: 1, padding: 20, background: '#E6EFF8', borderRadius: 12, gap: 10 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <FAIcon name='users' style={{ fill: '#1E4FA8', width: 24, height: 24 }} />
+        <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#0E3F8C' }}>个人 + 组织双报告</Text>
+      </Box>
+      <Text style={{ fontSize: 14, color: '#1A2230', lineHeight: 1.55 }}>
+        学生生成「个人避错成长报告」，教师生成「组织风险画像报告」，从数据到结论一条龙，一键下载 PDF。
+      </Text>
+    </Box>
+  </Box>
+</Slide>

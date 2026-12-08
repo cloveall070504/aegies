@@ -1,0 +1,49 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 60 }}>
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+    <Box style={{ width: 44, height: 44, borderRadius: 8, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#ffffff' }}>03</Text>
+    </Box>
+    <Box>
+      <Text style={{ fontSize: 14, color: '#3D7BD9', letterSpacing: 2 }}>核心模块</Text>
+      <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#1A2230', marginTop: 4 }}>避错沙盘：完整闭环</Text>
+    </Box>
+  </Box>
+  <Box style={{ width: 1160, height: 1, background: '#E5E7EB', marginBottom: 28 }} />
+
+  {/* 闭环流程 SVG */}
+  <svg width={1160} height={330} viewBox='0 0 1160 330'>
+    {[
+      { x: 30, label: '操作', sub: '输入实验步骤', c: '#1E4FA8' },
+      { x: 250, label: '犯错', sub: '可故意做危险操作', c: '#1E4FA8' },
+      { x: 470, label: 'AI 演算后果', sub: '喷溅/炸裂/灼伤', c: '#3D7BD9' },
+      { x: 690, label: '规则命中证据', sub: '条款溯源', c: '#3D7BD9' },
+      { x: 910, label: '数字人纠正', sub: '讲解 + 反馈闭环', c: '#C7586B' },
+    ].map((n, i) => (
+      <g key={i}>
+        <rect x={n.x} y='100' width='200' height='110' rx='14' fill={n.c} />
+        <text x={n.x + 100} y='145' textAnchor='middle' fill='#ffffff' fontSize='20' fontWeight='bold'>{n.label}</text>
+        <text x={n.x + 100} y='175' textAnchor='middle' fill='#E6EFF8' fontSize='14'>{n.sub}</text>
+        {i < 4 && (
+          <g>
+            <line x1={n.x + 200} y1='155' x2={n.x + 250} y2='155' stroke='#3D7BD9' strokeWidth='3' />
+            <polygon points={(n.x + 250) + ',155 ' + (n.x + 238) + ',148 ' + (n.x + 238) + ',162'} fill='#3D7BD9' />
+          </g>
+        )}
+      </g>
+    ))}
+    <text x='580' y='260' textAnchor='middle' fill='#4A5568' fontSize='17'>学生不是被动背规则，而是在「安全地犯错」里理解「为什么不能这么做」</text>
+    <text x='580' y='292' textAnchor='middle' fill='#4A5568' fontSize='15'>每个判断都有条款溯源，学生还能提交质疑反馈，流转到教师审核——知识库越用越准</text>
+  </svg>
+
+  {/* 补充说明 */}
+  <Box style={{ flexDirection: 'row', gap: 20, marginTop: 16 }}>
+    <Box style={{ flex: 1, padding: '16px 18px', background: '#F7F9FC', borderRadius: 10, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <FAIcon name='check-circle' style={{ fill: '#1E4FA8', width: 24, height: 24 }} />
+      <Text style={{ fontSize: 15, color: '#1A2230' }}>后果动画是 AI 针对具体错误实时生成，不是预录视频</Text>
+    </Box>
+    <Box style={{ flex: 1, padding: '16px 18px', background: '#F7F9FC', borderRadius: 10, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <FAIcon name='sync-alt' style={{ fill: '#1E4FA8', width: 24, height: 24 }} />
+      <Text style={{ fontSize: 15, color: '#1A2230' }}>学生质疑 → 教师审核 → 修正知识库，双向闭环</Text>
+    </Box>
+  </Box>
+</Slide>

@@ -133,8 +133,11 @@ export async function askCompanion(text, { module = '', sceneCode = '', sceneCtx
     })
 
     // 数字人在台上才朗读（独立路由页无舞台，只留气泡记录）
-    if (isCompanionStageActive()) {
-      const ms = Math.min(14000, 3500 + display.length * 180)
+    // 高危操作例外：即使无舞台也强制开口提醒（纯声音）
+    const ms = Math.min(14000, 3500 + display.length * 180)
+    if (intent === 'operation' && (res.level === 'high' || res.level === 'medium')) {
+      useDigitalHumanStore.getState().speak(display, { expression, ms })
+    } else if (isCompanionStageActive()) {
       useDigitalHumanStore.getState().speak(display, { expression, ms })
     }
     // 操作判定后：写长期记忆 + 解锁徽章 + 教练笔记 + 高危自动苏格拉底（自动侧）
@@ -226,9 +229,14 @@ export async function askCompanionStream(text, { module = '', sceneCode = '', sc
     }
 
     // 数字人朗读（流式结束后才读，避免 TTS 跟文字流不同步）
-    if (isCompanionStageActive() && display) {
+    // 高危/中危操作例外：即使无舞台也强制开口提醒（纯声音）
+    if (display) {
       const ms = Math.min(14000, 3500 + display.length * 180)
-      useDigitalHumanStore.getState().speak(display, { expression, ms })
+      if (intent === 'operation' && (finalMeta.level === 'high' || finalMeta.level === 'medium')) {
+        useDigitalHumanStore.getState().speak(display, { expression, ms })
+      } else if (isCompanionStageActive()) {
+        useDigitalHumanStore.getState().speak(display, { expression, ms })
+      }
     }
     // 统一结束流式：更新最后一条消息的 text（拼装后的）和 meta
     cStore.finishStreaming(finalMeta, display)

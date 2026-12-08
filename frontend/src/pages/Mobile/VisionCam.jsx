@@ -2,6 +2,7 @@ import { useRef, useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import useAuthStore from '../../store/authStore'
 import { visionCheck } from '../../api/coach'
+import { notifyHighRisk } from '../../utils/companionEvents'
 import '../../styles/mobile-vision.css'
 
 const LEVEL_LABEL = { high: '高风险', medium: '中风险', low: '低风险', none: '安全' }
@@ -91,6 +92,16 @@ export default function VisionCam() {
       setResult(res)
       if (res && res.available === false && res.tip) {
         setError(res.tip)
+      }
+      // 高危操作 → 数字人开口提醒（摄像头页无数字人舞台，纯声音提醒）
+      if (res && res.must_warn) {
+        let line = '危险操作！'
+        if (res.consequence) line += ` 后果：${res.consequence}`
+        if (res.correction) {
+          const first = String(res.correction).split('\n').filter(Boolean)[0]
+          if (first) line += ` 正确做法：${first}`
+        }
+        notifyHighRisk(line, { expression: 'alert', ms: 10000 })
       }
     } catch (e) {
       setError('分析失败：' + (e.message || '网络错误'))

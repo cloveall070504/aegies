@@ -89,10 +89,10 @@ export default function AdminHome() {
         <div className="card" style={{ gridColumn: '1 / -1' }}>
           <h3 className="section-title"><span className="dot" />管理快捷入口</h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10 }}>
-            <button className="btn" onClick={() => navigate('/admin')}>🗂️ 管理后台</button>
-            <button className="btn" onClick={() => navigate('/settings')}>⚙️ 系统设置</button>
-            <button className="btn" onClick={() => navigate('/students')}>👥 学员管理</button>
-            <button className="btn" onClick={() => navigate('/teacher')}>🛠️ 教学创作台</button>
+            <button className="btn" onClick={() => navigate('/admin/org')}>📊 组织风险画像</button>
+            <button className="btn" onClick={() => navigate('/admin/settings')}>⚙️ 系统设置</button>
+            <button className="btn" onClick={() => navigate('/admin/users')}>👥 用户管理</button>
+            <button className="btn" onClick={() => navigate('/admin/system')}>📡 系统信息</button>
           </div>
         </div>
       </div>

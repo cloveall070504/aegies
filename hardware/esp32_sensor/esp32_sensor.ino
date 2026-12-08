@@ -26,12 +26,12 @@
 #include <DallasTemperature.h>
 
 // ==================== 配置区（必改） ====================
-const char* WIFI_SSID     = "你的WiFi名";
-const char* WIFI_PASS     = "你的WiFi密码";
+const char* WIFI_SSID     = "e-mail";
+const char* WIFI_PASS     = "chy2119850536";
 
 // 后端地址：电脑跑后端时用局域网 IP；部署到服务器就填域名
 // 注意结尾不带 /api/v1，代码里会拼
-const char* SERVER_HOST   = "http://192.168.1.100:8001";
+const char* SERVER_HOST   = "http://192.168.87.214:8001";
 const char* LOGIN_USER    = "student";
 const char* LOGIN_PASS    = "123456";
 

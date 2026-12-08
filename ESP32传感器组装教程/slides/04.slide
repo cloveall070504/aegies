@@ -1,0 +1,85 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 60 }}>
+  {/* 页眉 */}
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+    <Box style={{ width: 44, height: 44, borderRadius: 8, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#ffffff' }}>01</Text>
+    </Box>
+    <Box>
+      <Text style={{ fontSize: 14, color: '#3D7BD9', letterSpacing: 2 }}>物料清单</Text>
+      <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#1A2230', marginTop: 4 }}>物料核对清单</Text>
+    </Box>
+  </Box>
+  <Box style={{ width: 1160, height: 1, background: '#E5E7EB', marginBottom: 28 }} />
+
+  {/* 物料表格 */}
+  <Table
+    style={{ width: '100%', height: 440 }}
+    defaultTextStyle={{ fontSize: 17, textAlign: 'center', color: '#1A2230' }}
+    defaultCellStyle={{
+      border: {
+        left: { width: 1, color: '#E5E7EB' },
+        right: { width: 1, color: '#E5E7EB' },
+        top: { width: 1, color: '#E5E7EB' },
+        bottom: { width: 1, color: '#E5E7EB' },
+      },
+    }}
+    cells={[
+      [
+        { text: '物料', textStyle: { bold: true, color: '#ffffff', fontSize: 18 }, cellStyle: { background: { color: '#0E3F8C' } } },
+        { text: '型号 / 规格', textStyle: { bold: true, color: '#ffffff', fontSize: 18 }, cellStyle: { background: { color: '#0E3F8C' } } },
+        { text: '数量', textStyle: { bold: true, color: '#ffffff', fontSize: 18 }, cellStyle: { background: { color: '#0E3F8C' } } },
+        { text: '作用', textStyle: { bold: true, color: '#ffffff', fontSize: 18 }, cellStyle: { background: { color: '#0E3F8C' } } },
+      ],
+      [
+        { text: '主控板', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+        { text: 'ESP32 DevKit · CH340 · Type-C', cellStyle: { background: { color: '#F7F9FC' } } },
+        { text: '1', cellStyle: { background: { color: '#F7F9FC' } } },
+        { text: '采集数据，上报后端', cellStyle: { background: { color: '#F7F9FC' } } },
+      ],
+      [
+        { text: '温度传感器', textStyle: { bold: true } },
+        { text: 'DS18B20 防水探头' },
+        { text: '1' },
+        { text: '测反应液温度' },
+      ],
+      [
+        { text: '可燃气体传感器', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+        { text: 'MQ-2（烟雾/液化气/甲烷）', cellStyle: { background: { color: '#F7F9FC' } } },
+        { text: '1', cellStyle: { background: { color: '#F7F9FC' } } },
+        { text: '测可燃气体浓度', cellStyle: { background: { color: '#F7F9FC' } } },
+      ],
+      [
+        { text: '火焰传感器', textStyle: { bold: true } },
+        { text: 'KY-026（红外）' },
+        { text: '1' },
+        { text: '检测明火' },
+      ],
+      [
+        { text: '面包板', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+        { text: '830 孔 MB-102', cellStyle: { background: { color: '#F7F9FC' } } },
+        { text: '1', cellStyle: { background: { color: '#F7F9FC' } } },
+        { text: '免焊接搭电路', cellStyle: { background: { color: '#F7F9FC' } } },
+      ],
+      [
+        { text: '杜邦线', textStyle: { bold: true } },
+        { text: '母对母 40P 一组' },
+        { text: '1 组' },
+        { text: '接线' },
+      ],
+      [
+        { text: '上拉电阻', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+        { text: '4.7kΩ（很多店铺随 DS18B20 送）', cellStyle: { background: { color: '#F7F9FC' } } },
+        { text: '1', cellStyle: { background: { color: '#F7F9FC' } } },
+        { text: 'DS18B20 数据线上拉', cellStyle: { background: { color: '#F7F9FC' } } },
+      ],
+    ]}
+  />
+
+  {/* 结论条 */}
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 20, padding: '14px 20px', background: '#E6EFF8', borderRadius: 10 }}>
+    <FAIcon name='check-circle' style={{ fill: '#1E4FA8', width: 24, height: 24 }} />
+    <Text style={{ fontSize: 16, color: '#1A2230' }}>
+      共 <span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>7 项</span>物料。其中 4.7kΩ 上拉电阻最关键——缺了它，温度会一直读 -127。
+    </Text>
+  </Box>
+</Slide>

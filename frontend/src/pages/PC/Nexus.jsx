@@ -62,6 +62,7 @@ export default function Nexus() {
   const [activeModule, setActiveModule] = useState('')
   const [qrOpen, setQrOpen] = useState(false)
   const [qrData, setQrData] = useState('')
+  const [qrPath, setQrPath] = useState('/m/vision')
   const navigate = useNavigate()
   const bgCanvasRef = useRef(null)
 
@@ -237,10 +238,11 @@ export default function Nexus() {
     navigate('/login', { replace: true })
   }
 
-  // 打开「手机演示」二维码：用当前页面 host（含协议，适配 http/https 与局域网 IP）拼出 /m/vision
-  const openQr = useCallback(async () => {
+  // 打开「手机演示」二维码：用当前页面 host（含协议，适配 http/https 与局域网 IP）拼出目标路径
+  const openQr = useCallback(async (path = '/m/vision') => {
     const base = window.location.origin
-    const url = `${base}/m/vision`
+    const url = `${base}${path}`
+    setQrPath(path)
     try {
       const dataUrl = await QRCode.toDataURL(url, {
         width: 240,
@@ -274,8 +276,11 @@ export default function Nexus() {
           {user?.display_name || user?.username}
           <em>学生</em>
         </span>
-        <button type="button" className="nexus__qrbtn" onClick={openQr}>
+        <button type="button" className="nexus__qrbtn" onClick={() => openQr('/m/vision')}>
           手机演示
+        </button>
+        <button type="button" className="nexus__qrbtn nexus__qrbtn--ar" onClick={() => openQr('/m/ar')}>
+          AR 演示
         </button>
         <button type="button" className="nexus__logout" onClick={onLogout}>
           退出
@@ -308,14 +313,14 @@ export default function Nexus() {
         <div className="nexus-qr-mask" onClick={() => setQrOpen(false)}>
           <div className="nexus-qr" onClick={(e) => e.stopPropagation()}>
             <div className="nexus-qr__head">
-              <span className="nexus-qr__title">手机摄像头演示</span>
+              <span className="nexus-qr__title">{qrPath === '/m/ar' ? '手机 AR 演示' : '手机摄像头演示'}</span>
               <button type="button" className="nexus-qr__close" onClick={() => setQrOpen(false)} aria-label="关闭">×</button>
             </div>
-            <p className="nexus-qr__hint">用手机扫一扫，打开摄像头实时识别实验操作</p>
+            <p className="nexus-qr__hint">{qrPath === '/m/ar' ? '用手机扫一扫，进入 AR 安全识别页面' : '用手机扫一扫，打开摄像头实时识别实验操作'}</p>
             {qrData
               ? <img src={qrData} alt="手机演示二维码" className="nexus-qr__img" />
-              : <div className="nexus-qr__fallback">{window.location.origin}/m/vision</div>}
-            <p className="nexus-qr__addr">{window.location.origin}/m/vision</p>
+              : <div className="nexus-qr__fallback">{window.location.origin}{qrPath}</div>}
+            <p className="nexus-qr__addr">{window.location.origin}{qrPath}</p>
           </div>
         </div>
       )}

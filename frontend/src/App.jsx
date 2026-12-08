@@ -6,6 +6,7 @@ import ErrorBoundary from './components/ErrorBoundary'
 
 // PC 端页面
 import Login from './pages/PC/Login'
+import AdminLogin from './pages/PC/AdminLogin'
 import Dashboard from './pages/PC/Dashboard'
 import Sandbox from './pages/PC/Sandbox'
 import Profile from './pages/PC/Profile'
@@ -13,11 +14,14 @@ import Cases from './pages/PC/Cases'
 import Docs from './pages/PC/Docs'
 import Nexus from './pages/PC/Nexus'
 import AdminDashboard from './pages/PC/AdminDashboard'
+import AdminHome from './pages/PC/AdminHome'
 import Assignments from './pages/PC/Assignments'
 import SimTrain from './pages/PC/SimTrain'
 import TrainingReport from './pages/PC/TrainingReport'
 import TrainingOverview from './pages/PC/TrainingOverview'
 import VisionCam from './pages/Mobile/VisionCam'
+import ArSimulator from './pages/Mobile/ArSimulator'
+import MobileLogin from './pages/Mobile/MobileLogin'
 import TeacherWorkbench from './pages/PC/TeacherWorkbench'
 import StudentManagement from './pages/PC/StudentManagement'
 import SystemSettings from './pages/PC/SystemSettings'
@@ -31,11 +35,17 @@ import UsersPage from './pages/PC/UsersPage'
 
 // 布局
 import PCLayout from './layouts/PCLayout'
+import AdminLayout from './layouts/AdminLayout'
+import './styles/admin.css'
 
 function Protected({ children }) {
   const { token } = useAuthStore()
   const location = useLocation()
-  if (!token) return <Navigate to="/login" replace state={{ from: location }} />
+  if (!token) {
+    // 移动端路径未登录 → 跳手机专用登录页；否则跳 PC 登录页
+    const loginPath = location.pathname.startsWith('/m/') ? '/m/login' : '/login'
+    return <Navigate to={loginPath} replace state={{ from: location }} />
+  }
   return <ErrorBoundary>{children}</ErrorBoundary>
 }
 
@@ -64,8 +74,8 @@ function RoleGuard({ children, roles }) {
 export default function App() {
   const { theme } = useThemeStore()
   const { user } = useAuthStore()
-  // 学生走数字人主页（单页体验），教师/管理员仍走原有工作台
-  const home = user?.role === 'student' ? '/nexus' : '/dashboard'
+  // 学生走数字人主页（单页体验），管理员直进后台管理系统，教师走工作台
+  const home = user?.role === 'student' ? '/nexus' : user?.role === 'admin' ? '/admin' : '/dashboard'
   const location = useLocation()
 
   useEffect(() => {
@@ -80,11 +90,23 @@ export default function App() {
     <Routes>
       {/* 登录 */}
       <Route path="/login" element={<Login />} />
+      {/* 后台管理系统 · 独立登录页（仅管理员） */}
+      <Route path="/admin/login" element={<AdminLogin />} />
 
       {/* 移动端 · 摄像头纠错（全屏，不加 PCLayout，手机直接访问） */}
       <Route
         path="/m/vision"
         element={<Protected><VisionCam /></Protected>}
+      />
+      {/* 移动端 · 手机模拟 AR（全屏，伪 AR 扫描框 + 后端真实识别） */}
+      <Route
+        path="/m/ar"
+        element={<Protected><ArSimulator /></Protected>}
+      />
+      {/* 移动端 · 手机专用登录页（竖屏单栏，登录后跳回 /m/* 原页面） */}
+      <Route
+        path="/m/login"
+        element={<MobileLogin />}
       />
 
       {/* PC 端 */}
@@ -113,10 +135,17 @@ export default function App() {
         path="/nexus"
         element={<Protected><Nexus /></Protected>}
       />
+      {/* 管理员后台管理系统（独立布局，收纳管理员专属功能） */}
       <Route
         path="/admin"
-        element={<RoleGuard roles={['admin', 'teacher']}><PCLayout><AdminDashboard /></PCLayout></RoleGuard>}
-      />
+        element={<RoleGuard roles={['admin']}><AdminLayout /></RoleGuard>}
+      >
+        <Route index element={<AdminHome />} />
+        <Route path="org" element={<AdminDashboard />} />
+        <Route path="users" element={<UsersPage />} />
+        <Route path="settings" element={<SystemSettings />} />
+        <Route path="system" element={<SystemInfo />} />
+      </Route>
       <Route
         path="/assignments"
         element={<Protected><PCLayout><Assignments /></PCLayout></Protected>}
@@ -124,10 +153,6 @@ export default function App() {
       <Route
         path="/students"
         element={<RoleGuard roles={['teacher', 'admin']}><PCLayout><StudentManagement /></PCLayout></RoleGuard>}
-      />
-      <Route
-        path="/settings"
-        element={<RoleGuard roles={['admin']}><PCLayout><SystemSettings /></PCLayout></RoleGuard>}
       />
       {/* PC：教师内容创作台（可视化编辑场景/题库） */}
       <Route
@@ -158,16 +183,6 @@ export default function App() {
       <Route
         path="/training-report"
         element={<RoleGuard roles={['teacher', 'admin']}><PCLayout><TrainingReportTeacher /></PCLayout></RoleGuard>}
-      />
-      {/* 管理员：系统信息 */}
-      <Route
-        path="/system-info"
-        element={<RoleGuard roles={['admin']}><PCLayout><SystemInfo /></PCLayout></RoleGuard>}
-      />
-      {/* 管理员：用户管理 */}
-      <Route
-        path="/users"
-        element={<RoleGuard roles={['admin']}><PCLayout><UsersPage /></PCLayout></RoleGuard>}
       />
       {/* PC：分步骤模拟培训 */}
       <Route

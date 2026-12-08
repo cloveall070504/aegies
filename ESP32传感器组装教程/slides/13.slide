@@ -1,0 +1,54 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 60 }}>
+  {/* 页眉 */}
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+    <Box style={{ width: 44, height: 44, borderRadius: 8, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#ffffff' }}>04</Text>
+    </Box>
+    <Box>
+      <Text style={{ fontSize: 14, color: '#3D7BD9', letterSpacing: 2 }}>烧录</Text>
+      <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#1A2230', marginTop: 4 }}>烧录与串口验证</Text>
+    </Box>
+  </Box>
+  <Box style={{ width: 1160, height: 1, background: '#E5E7EB', marginBottom: 28 }} />
+
+  {/* 左：烧录步骤 */}
+  <Box style={{ flexDirection: 'row', gap: 40 }}>
+    <Box style={{ flex: 1, gap: 16 }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A2230' }}>三步烧录</Text>
+      {[
+        { n: '1', t: '连板子', d: 'Type-C 数据线接电脑' },
+        { n: '2', t: '选对板子和端口', d: '开发板选 ESP32 Dev Module，选对 COM 口' },
+        { n: '3', t: '点上传', d: '等编译 + 烧录完成' },
+      ].map((item, i) => (
+        <Box key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, padding: '14px 20px', background: '#F7F9FC', borderRadius: 10 }}>
+          <Box style={{ width: 36, height: 36, borderRadius: 18, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#ffffff' }}>{item.n}</Text>
+          </Box>
+          <Box>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1A2230' }}>{item.t}</Text>
+            <Text style={{ fontSize: 15, color: '#4A5568' }}>{item.d}</Text>
+          </Box>
+        </Box>
+      ))}
+    </Box>
+
+    {/* 右：串口预期输出 */}
+    <Box style={{ flex: 1, gap: 16 }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A2230' }}>串口监视器应看到（波特率 115200）</Text>
+      <Box style={{ padding: 20, background: '#0E3F8C', borderRadius: 12, gap: 10 }}>
+        {[
+          { c: '#A9C3E8', t: '[wifi] 已连接 IP=192.168.x.x' },
+          { c: '#7CCB9B', t: '[login] HTTP 200 OK' },
+          { c: '#A9C3E8', t: '[温度] 25.3℃ -> none' },
+          { c: '#A9C3E8', t: '[气体] 2.1%LEL -> none' },
+          { c: '#FFC107', t: '[火焰] 检测到明火 -> high' },
+        ].map((item, i) => (
+          <Text key={i} style={{ fontSize: 16, color: item.c, fontFamily: 'Courier New' }}>{item.t}</Text>
+        ))}
+      </Box>
+      <Text style={{ fontSize: 14, color: '#4A5568', lineHeight: 1.5 }}>
+        每 3 秒打印一次上报结果，看到 <span style={{ fontFamily: 'Courier New', color: '#1E4FA8' }}>-> none</span> 表示正常未超标，<span style={{ fontFamily: 'Courier New', color: '#D9534F' }}>-> high</span> 表示触发告警。
+      </Text>
+    </Box>
+  </Box>
+</Slide>

@@ -1177,6 +1177,16 @@
   background: rgba(0, 229, 255, 0.1);
   border-color: rgba(0, 229, 255, 0.6);
 }
+/* AR 演示按钮：紫色系，与 cyan「手机演示」区分 */
+.nexus__qrbtn--ar {
+  border-color: rgba(168, 85, 247, 0.4);
+  color: #c4a0f5;
+}
+.nexus__qrbtn--ar:hover {
+  background: rgba(168, 85, 247, 0.12);
+  border-color: rgba(168, 85, 247, 0.65);
+  color: #dcc3ff;
+}
 .nexus-qr-mask {
   position: fixed;
   inset: 0;

@@ -81,8 +81,21 @@ var PREFERRED_ZH = [
 ];
 // 老式系统机械音（人机感强），只允许作为"没有任何自然音"时的最后兜底
 var LEGACY_ZH = ['huihui', 'kangkang', 'yaoyao', 'yayao', 'google 普通话', 'google mandarin', '中文（中国大陆）'];
+// 粤语/闽南语等非普通话地区变体：zh-HK / zh-TW / yue 都会被 zh 开头命中，必须显式排除，
+// 否则会误把粤语当成"中文主音色"（用户反馈：数字人说粤语）。
+var NON_MANDARIN = ['zh-hk', 'zh-tw', 'zh-mo', 'yue', 'cantonese', '粤语', '香港', '台湾', '广东'];
 var _zhVoiceCache = null;
 var _zhVoiceFallbackCache = null;
+
+// 是否普通话（中国大陆 zh-CN），排除 zh-HK/zh-TW/yue 等粤语/闽南语变体
+function _isMandarinZh(v) {
+  var lang = (v.lang || '').toLowerCase().replace('_', '-');
+  var name = (v.name || '').toLowerCase();
+  // 命中任一粤语/非普通话标记 → 排除
+  if (NON_MANDARIN.some(function (k) { return lang.indexOf(k) >= 0 || name.indexOf(k) >= 0; })) return false;
+  // 必须是中文语言（zh 开头）或明确普通话
+  return lang.indexOf('zh') === 0 || name.indexOf('普通话') >= 0 || name.indexOf('mandarin') >= 0;
+}
 
 // 是否算"自然音"（晓晓级神经语音 / 在线自然语音）—— 主音色候选
 function _isNaturalZhVoice(v) {
@@ -95,21 +108,22 @@ function _pickZhVoice() {
   var voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
   if (!voices.length) return null;
 
-  // 1) 自然音优先（晓晓/晓雨/在线 natural/neural）
+  // 1) 自然音优先（晓晓/晓雨/在线 natural/neural），且必须是普通话（排除粤语 zh-HK/yue）
   var natural = voices.find(function (v) {
-    return v.lang && v.lang.toLowerCase().replace('_', '-').indexOf('zh') === 0 && _isNaturalZhVoice(v);
+    return _isMandarinZh(v) && _isNaturalZhVoice(v);
   });
   if (natural) { _zhVoiceCache = natural; return natural; }
   return null; // 没有自然音 → 不缓存为"主音色"
 }
 
 // 最后兜底音色：任意中文语音（含机械音）。仅当"没有任何自然音"且必须出声时用。
+// 同样排除粤语 zh-HK/yue，避免兜底也落到粤语。
 function _pickZhFallbackVoice() {
   if (_zhVoiceFallbackCache) return _zhVoiceFallbackCache;
   var voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
   if (!voices.length) return null;
   var zh = voices.find(function (v) {
-    return v.lang && v.lang.toLowerCase().replace('_', '-').indexOf('zh') === 0;
+    return _isMandarinZh(v);
   }) || voices.find(function (v) {
     var n = (v.name || '').toLowerCase();
     return LEGACY_ZH.some(function (k) { return n.indexOf(k) >= 0; });

@@ -1,0 +1,20 @@
+<Slide style={{ width: 1280, height: 720, background: '#F7F9FC', padding: 0, position: 'relative' }}>
+  <Box style={{ position: 'absolute', left: 0, top: 0, width: 400, height: 720, background: '#0E3F8C' }}>
+    <Box style={{ position: 'absolute', left: 60, top: 60, width: 280, gap: 20 }}>
+      <Text style={{ fontSize: 72, fontWeight: 'bold', color: '#FFC107', lineHeight: 1 }}>01</Text>
+      <Box style={{ width: 60, height: 4, background: '#3D7BD9', borderRadius: 2 }} />
+      <Text style={{ fontSize: 20, color: '#A9C3E8', letterSpacing: 2 }}>PART ONE</Text>
+    </Box>
+    <Box style={{ position: 'absolute', right: -40, bottom: 80, width: 200, height: 200, borderRadius: 100, border: '2px solid rgba(255,255,255,0.10)' }} />
+  </Box>
+
+  <Box style={{ position: 'absolute', left: 460, top: 0, width: 760, height: 720, justifyContent: 'center', gap: 24 }}>
+    <Text style={{ fontSize: 48, fontWeight: 'bold', color: '#1A2230', lineHeight: 1.2 }}>项目名字与背景</Text>
+    <Text style={{ fontSize: 22, color: '#4A5568', lineHeight: 1.6 }}>
+      是什么，为什么需要它
+    </Text>
+    <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.6 }}>
+      从实验室安全事故的痛点出发，讲清楚这个项目要解决的问题
+    </Text>
+  </Box>
+</Slide>

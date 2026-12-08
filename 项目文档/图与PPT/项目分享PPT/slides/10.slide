@@ -1,0 +1,42 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 60 }}>
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+    <Box style={{ width: 44, height: 44, borderRadius: 8, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#ffffff' }}>03</Text>
+    </Box>
+    <Box>
+      <Text style={{ fontSize: 14, color: '#3D7BD9', letterSpacing: 2 }}>技术核心</Text>
+      <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#1A2230', marginTop: 4 }}>AI 引擎：反向 RAG + 双 Agent + 规则</Text>
+    </Box>
+  </Box>
+  <Box style={{ width: 1160, height: 1, background: '#E5E7EB', marginBottom: 28 }} />
+
+  <Box style={{ flexDirection: 'row', gap: 24, marginBottom: 24 }}>
+    {[
+      { c: '#1E4FA8', icon: 'database', t: '规则引擎', tag: '唯一真相源', d: '所有安全知识是结构化规则，不是 AI 临场编的，保证判断准确、可追溯' },
+      { c: '#3D7BD9', icon: 'undo-alt', t: '反向 RAG', tag: '行为→规则', d: '学生做操作，系统反向检索「违反了哪些规则」，针对性给后果和纠正' },
+      { c: '#1E4FA8', icon: 'users', t: '双 Agent', tag: 'Actor+Critic', d: '一个生成、一个评审，像「写手+审稿人」，大幅降低 AI 胡说八道' },
+      { c: '#C7586B', icon: 'shield-alt', t: '诚实降级', tag: '兜底', d: '大模型挂掉自动降级到规则引擎，核心功能不停，安全场景的底线' },
+    ].map((item, i) => (
+      <Box key={i} style={{ flex: 1, padding: 22, background: '#F7F9FC', borderRadius: 14, gap: 12 }}>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <FAIcon name={item.icon} style={{ fill: item.c, width: 26, height: 26 }} />
+          <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#1A2230' }}>{item.t}</Text>
+        </Box>
+        <Box style={{ padding: '4px 12px', borderRadius: 12, background: item.c, alignSelf: 'flex-start' }}>
+          <Text style={{ fontSize: 13, color: '#ffffff', fontWeight: 'bold' }}>{item.tag}</Text>
+        </Box>
+        <Text style={{ fontSize: 14, color: '#4A5568', lineHeight: 1.55 }}>{item.d}</Text>
+      </Box>
+    ))}
+  </Box>
+
+  {/* 结论 */}
+  <Box style={{ padding: 20, background: '#0E3F8C', borderRadius: 14 }}>
+    <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#ffffff' }}>
+      架构目标：<span style={{ color: '#FFC107' }}>既智能（AI 增强），又可靠（规则兜底）</span>
+    </Text>
+    <Text style={{ fontSize: 16, color: '#A9C3E8', marginTop: 8, lineHeight: 1.6 }}>
+      安全场景里 AI 说错一句后果很严重，所以「AI 挂了平台不瘫痪」比「AI 有多聪明」更重要——这是做安全类 AI 产品的底线思维。
+    </Text>
+  </Box>
+</Slide>

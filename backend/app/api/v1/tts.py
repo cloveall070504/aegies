@@ -10,6 +10,7 @@
   * 保持鉴权 + 文本长度上限，防滥用。
 """
 import json
+import os
 import asyncio
 import logging
 
@@ -24,6 +25,11 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/tts", tags=["TTS"])
 
 DEFAULT_VOICE = "zh-CN-XiaoxiaoNeural"
+
+# edge-tts 走的是 wss://speech.platform.bing.com（微软境外服务器），
+# aiohttp 对 WebSocket 升级不认 HTTP(S)_PROXY 环境变量，必须显式传 proxy 参数。
+# 通过环境变量 EDGE_TTS_PROXY 注入（如 http://127.0.0.1:7897），未设则不代理（直连）。
+EDGE_TTS_PROXY = os.getenv("EDGE_TTS_PROXY") or None
 
 # edge-tts 免费接口对并发很敏感：同一时刻多个连接容易互相挤掉线（表现为 503 / Cannot connect）。
 # 数字人是单用户场景 → 用进程内 asyncio 锁把合成串行化，换取稳定。
@@ -58,7 +64,14 @@ async def _synth_once(text: str, voice: str, rate: str, pitch: str, volume: str)
     """同进程调用 edge-tts 合成，返回 MP3 字节。失败抛异常。"""
     import edge_tts
 
-    comm = edge_tts.Communicate(text=text, voice=voice, rate=rate, pitch=pitch, volume=volume)
+    comm = edge_tts.Communicate(
+        text=text,
+        voice=voice,
+        rate=rate,
+        pitch=pitch,
+        volume=volume,
+        proxy=EDGE_TTS_PROXY,
+    )
     buf = bytearray()
     async for chunk in comm.stream():
         if chunk.get("type") == "audio":

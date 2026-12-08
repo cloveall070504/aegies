@@ -1,0 +1,23 @@
+<Slide style={{ width: 1280, height: 720, background: '#0E3F8C', padding: 0, position: 'relative' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', right: 60, top: 60, width: 320, height: 320, borderRadius: 160, border: '2px solid rgba(255,255,255,0.12)' }} />
+  <Box style={{ position: 'absolute', right: 120, top: 120, width: 200, height: 200, borderRadius: 100, border: '2px solid rgba(255,255,255,0.10)' }} />
+  <Box style={{ position: 'absolute', left: 60, bottom: 60, width: 300, height: 300, borderRadius: 150, background: 'rgba(61,123,217,0.15)' }} />
+
+  <Box style={{ position: 'absolute', left: 90, top: 0, width: 1100, height: 720, justifyContent: 'center', gap: 24 }}>
+    <Box style={{ width: 64, height: 64, borderRadius: 16, background: '#3D7BD9', justifyContent: 'center', alignItems: 'center', marginBottom: 8 }}>
+      <FAIcon name='flask' style={{ fill: '#ffffff', width: 32, height: 32 }} />
+    </Box>
+    <Text style={{ fontSize: 48, fontWeight: 'bold', color: '#ffffff', lineHeight: 1.2 }}>谢谢观看</Text>
+    <Text style={{ fontSize: 24, color: '#FFC107', fontWeight: 'bold' }}>让每一次实验，都先避开危险</Text>
+    <Text style={{ fontSize: 18, color: '#A9C3E8', lineHeight: 1.6 }}>
+      反向 RAG · 双 Agent · 规则引擎 · CI/CD 自动部署
+    </Text>
+
+    <Box style={{ flexDirection: 'row', gap: 16, marginTop: 12 }}>
+      <Box style={{ padding: '8px 18px', borderRadius: 18, background: 'rgba(255,255,255,0.12)' }}>
+        <Text style={{ fontSize: 14, color: '#E6EFF8' }}>欢迎交流提问</Text>
+      </Box>
+    </Box>
+  </Box>
+</Slide>

@@ -1,0 +1,47 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 60 }}>
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+    <Box style={{ width: 44, height: 44, borderRadius: 8, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#ffffff' }}>02</Text>
+    </Box>
+    <Box>
+      <Text style={{ fontSize: 14, color: '#3D7BD9', letterSpacing: 2 }}>背景</Text>
+      <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#1A2230', marginTop: 4 }}>实验室安全问题有多严重</Text>
+    </Box>
+  </Box>
+  <Box style={{ width: 1160, height: 1, background: '#E5E7EB', marginBottom: 28 }} />
+
+  {/* 数据冲击 */}
+  <Box style={{ flexDirection: 'row', gap: 24, marginBottom: 28 }}>
+    {[
+      { n: '110', u: '起', d: '2001-2018 高校实验室事故', c: '#C7586B' },
+      { n: '102', u: '人', d: '受伤', c: '#C7586B' },
+      { n: '10', u: '人', d: '死亡', c: '#D9534F' },
+      { n: '80%', u: '', d: '火灾与爆炸', c: '#1E4FA8' },
+    ].map((item, i) => (
+      <Box key={i} style={{ flex: 1, padding: '20px 16px', background: '#F7F9FC', borderRadius: 12, alignItems: 'center', gap: 4 }}>
+        <Text style={{ fontSize: 48, fontWeight: 'bold', color: item.c }}>{item.n}<span style={{ fontSize: 20 }}>{item.u}</span></Text>
+        <Text style={{ fontSize: 15, color: '#4A5568', textAlign: 'center' }}>{item.d}</Text>
+      </Box>
+    ))}
+  </Box>
+
+  {/* 归因 */}
+  <Box style={{ flexDirection: 'row', gap: 24 }}>
+    <Box style={{ flex: 1, padding: 24, background: '#F7F9FC', borderRadius: 14, gap: 12 }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A2230' }}>化学实验室是「最危险地带」</Text>
+      <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.6 }}>
+        2001-2018 年间，化学实验室发生 <span style={{ fontWeight: 'bold', color: '#C7586B' }}>72 次</span> 事故、<span style={{ fontWeight: 'bold', color: '#C7586B' }}>78 人</span> 受伤、<span style={{ fontWeight: 'bold', color: '#C7586B' }}>8 人</span> 死亡，无论次数还是伤亡都远超其他实验室。
+      </Text>
+    </Box>
+    <Box style={{ flex: 1, padding: 24, background: '#F7F9FC', borderRadius: 14, gap: 12 }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A2230' }}>「人」是主因</Text>
+      <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.6 }}>
+        违反操作规程 / 操作不当是大多数事故的直接原因，造成的伤亡接近 <span style={{ fontWeight: 'bold', color: '#C7586B' }}>80%</span>。根源是实验人员安全意识不足、培训不到位。
+      </Text>
+    </Box>
+  </Box>
+
+  <Text style={{ fontSize: 13, color: '#4A5568', marginTop: 16 }}>
+    数据来源：Journal of Loss Prevention in the Process Industries (2022)，Mingqi Bai 等，对 2001-2018 中国高校实验室事故的系统研究
+  </Text>
+</Slide>

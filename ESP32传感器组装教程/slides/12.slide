@@ -1,0 +1,67 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 60 }}>
+  {/* 页眉 */}
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+    <Box style={{ width: 44, height: 44, borderRadius: 8, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#ffffff' }}>04</Text>
+    </Box>
+    <Box>
+      <Text style={{ fontSize: 14, color: '#3D7BD9', letterSpacing: 2 }}>烧录前配置</Text>
+      <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#1A2230', marginTop: 4 }}>修改固件顶部配置</Text>
+    </Box>
+  </Box>
+  <Box style={{ width: 1160, height: 1, background: '#E5E7EB', marginBottom: 28 }} />
+
+  {/* 配置项表格 */}
+  <Table
+    style={{ width: '100%', height: 340 }}
+    defaultTextStyle={{ fontSize: 16, textAlign: 'left', color: '#1A2230' }}
+    defaultCellStyle={{
+      border: {
+        left: { width: 1, color: '#E5E7EB' },
+        right: { width: 1, color: '#E5E7EB' },
+        top: { width: 1, color: '#E5E7EB' },
+        bottom: { width: 1, color: '#E5E7EB' },
+      },
+    }}
+    cells={[
+      [
+        { text: '配置项', textStyle: { bold: true, color: '#ffffff', fontSize: 17 }, cellStyle: { background: { color: '#0E3F8C' } } },
+        { text: '填什么', textStyle: { bold: true, color: '#ffffff', fontSize: 17 }, cellStyle: { background: { color: '#0E3F8C' } } },
+        { text: '说明', textStyle: { bold: true, color: '#ffffff', fontSize: 17 }, cellStyle: { background: { color: '#0E3F8C' } } },
+      ],
+      [
+        { text: 'WIFI_SSID / WIFI_PASS', textStyle: { fontFamily: 'Courier New', fontSize: 15, bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+        { text: '实验室 WiFi 名 / 密码', cellStyle: { background: { color: '#F7F9FC' } } },
+        { text: '演示现场的 WiFi', cellStyle: { background: { color: '#F7F9FC' } } },
+      ],
+      [
+        { text: 'SERVER_HOST', textStyle: { fontFamily: 'Courier New', fontSize: 15, bold: true } },
+        { text: 'http://<电脑IP>:8001' },
+        { text: '后端地址，结尾不带 /api/v1' },
+      ],
+      [
+        { text: 'LOGIN_USER / LOGIN_PASS', textStyle: { fontFamily: 'Courier New', fontSize: 15, bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+        { text: 'student / 123456', cellStyle: { background: { color: '#F7F9FC' } } },
+        { text: '后端已有账号', cellStyle: { background: { color: '#F7F9FC' } } },
+      ],
+      [
+        { text: 'MQ2_CLEAN_AIR', textStyle: { fontFamily: 'Courier New', fontSize: 15, bold: true } },
+        { text: '干净空气下的读数' },
+        { text: 'MQ-2 标定，需实测' },
+      ],
+      [
+        { text: 'MQ2_SCALE', textStyle: { fontFamily: 'Courier New', fontSize: 15, bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+        { text: '0.05（示意值）', cellStyle: { background: { color: '#F7F9FC' } } },
+        { text: 'ADC 读数转 %LEL 系数', cellStyle: { background: { color: '#F7F9FC' } } },
+      ],
+    ]}
+  />
+
+  {/* 结论条 */}
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 20, padding: '14px 20px', background: '#E6EFF8', borderRadius: 10 }}>
+    <FAIcon name='exclamation-circle' style={{ fill: '#1E4FA8', width: 24, height: 24 }} />
+    <Text style={{ fontSize: 16, color: '#1A2230' }}>
+      最关键的是 <span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>SERVER_HOST</span>——填错 IP，串口会一直报 <span style={{ fontFamily: 'Courier New', color: '#D9534F' }}>HTTP -1</span> 连不上后端。
+    </Text>
+  </Box>
+</Slide>

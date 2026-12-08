@@ -1,0 +1,57 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 60 }}>
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+    <Box style={{ width: 44, height: 44, borderRadius: 8, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#ffffff' }}>04</Text>
+    </Box>
+    <Box>
+      <Text style={{ fontSize: 14, color: '#3D7BD9', letterSpacing: 2 }}>自动化部署</Text>
+      <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#1A2230', marginTop: 4 }}>CI/CD：push 即上线</Text>
+    </Box>
+  </Box>
+  <Box style={{ width: 1160, height: 1, background: '#E5E7EB', marginBottom: 28 }} />
+
+  {/* 流水线 */}
+  <Box style={{ flexDirection: 'row', gap: 20, marginBottom: 24 }}>
+    {[
+      { n: '1', t: 'push 代码', d: '推到 GitHub main', c: '#1E4FA8' },
+      { n: '2', t: 'GitHub Actions', d: '自动触发工作流', c: '#3D7BD9' },
+      { n: '3', t: 'SSH 登录服务器', d: '用私钥免密连接', c: '#3D7BD9' },
+      { n: '4', t: 'git pull + 构建', d: 'docker compose 重建', c: '#1E4FA8' },
+      { n: '5', t: '线上自动更新', d: '全程不碰服务器', c: '#C7586B' },
+    ].map((n, i) => (
+      <Box key={i} style={{ flex: 1, alignItems: 'center', gap: 8 }}>
+        <Box style={{ width: 44, height: 44, borderRadius: 22, background: n.c, justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#ffffff' }}>{n.n}</Text>
+        </Box>
+        <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230', textAlign: 'center' }}>{n.t}</Text>
+        <Text style={{ fontSize: 13, color: '#4A5568', textAlign: 'center' }}>{n.d}</Text>
+      </Box>
+    ))}
+  </Box>
+
+  {/* 双轨：CI + CD */}
+  <Box style={{ flexDirection: 'row', gap: 24, marginBottom: 20 }}>
+    <Box style={{ flex: 1, padding: 20, background: '#F7F9FC', borderRadius: 12, gap: 10 }}>
+      <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8' }}>CI（持续集成）</Text>
+      <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.55 }}>
+        后端 pytest + 覆盖率门槛（≥50%）+ 规则库可达性审计，前端 build + 单测，主分支再验证 Docker 镜像可构建。
+      </Text>
+    </Box>
+    <Box style={{ flex: 1, padding: 20, background: '#F7F9FC', borderRadius: 12, gap: 10 }}>
+      <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8' }}>CD（持续部署）</Text>
+      <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.55 }}>
+        单 job 单 step：SSH 登录阿里云 ECS → git pull → docker compose up --build，敏感信息存 GitHub Secret，不写死代码里。
+      </Text>
+    </Box>
+  </Box>
+
+  {/* 三坑 */}
+  <Box style={{ padding: 20, background: '#F9ECEE', borderRadius: 12, borderLeft: '4px solid #D9534F' }}>
+    <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#7C1428', marginBottom: 10 }}>踩过的三个坑（最有价值的部分）</Text>
+    <Box style={{ gap: 6 }}>
+      <Text style={{ fontSize: 14, color: '#5A4A50', lineHeight: 1.5 }}>① GitHub 和 Gitee 的 CI/CD 是两套，仓库在 Gitee 时 `.github/workflows` 根本不跑</Text>
+      <Text style={{ fontSize: 14, color: '#5A4A50', lineHeight: 1.5 }}>② SSH 私钥格式：本机能用的 OpenSSH 格式，放 Actions 里认证失败，要转 PKCS8 才通</Text>
+      <Text style={{ fontSize: 14, color: '#5A4A50', lineHeight: 1.5 }}>③ 多行 Secret 粘贴易出错，转成 3 行 PKCS8 才稳</Text>
+    </Box>
+  </Box>
+</Slide>

@@ -1,0 +1,40 @@
+<Slide style={{ width: 1280, height: 720, background: '#0E3F8C', padding: 0, position: 'relative' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', right: 60, top: 60, width: 320, height: 320, borderRadius: 160, border: '2px solid rgba(255,255,255,0.12)' }} />
+  <Box style={{ position: 'absolute', right: 120, top: 120, width: 200, height: 200, borderRadius: 100, border: '2px solid rgba(255,255,255,0.10)' }} />
+  <Box style={{ position: 'absolute', left: 60, bottom: 60, width: 300, height: 300, borderRadius: 150, background: 'rgba(61,123,217,0.15)' }} />
+
+  <Box style={{ position: 'absolute', left: 90, top: 0, width: 1100, height: 720, justifyContent: 'center' }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 32 }}>
+      <Box style={{ width: 44, height: 44, borderRadius: 8, background: '#3D7BD9', justifyContent: 'center', alignItems: 'center' }}>
+        <FAIcon name='flask' style={{ fill: '#ffffff', width: 24, height: 24 }} />
+      </Box>
+      <Text style={{ fontSize: 18, color: '#A9C3E8', letterSpacing: 2 }}>项目分享 · 技术实践</Text>
+    </Box>
+
+    <Text style={{ fontSize: 56, fontWeight: 'bold', color: '#ffffff', lineHeight: 1.2 }}>
+      实战避错系统
+    </Text>
+    <Text style={{ fontSize: 28, color: '#FFC107', fontWeight: 'bold', marginTop: 8 }}>
+      化学实验安全 AI 实训平台
+    </Text>
+
+    <Box style={{ width: 88, height: 4, background: '#3D7BD9', borderRadius: 2, marginTop: 28, marginBottom: 28 }} />
+
+    <Text style={{ fontSize: 20, color: '#E6EFF8', lineHeight: 1.6 }}>
+      反向 RAG + 双 Agent + 规则引擎，让学生「安全地犯错」
+    </Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', left: 90, bottom: 60, flexDirection: 'row', gap: 16 }}>
+    <Box style={{ padding: '8px 18px', borderRadius: 18, background: 'rgba(255,255,255,0.12)' }}>
+      <Text style={{ fontSize: 14, color: '#E6EFF8' }}>FastAPI + React</Text>
+    </Box>
+    <Box style={{ padding: '8px 18px', borderRadius: 18, background: 'rgba(255,255,255,0.12)' }}>
+      <Text style={{ fontSize: 14, color: '#E6EFF8' }}>CI/CD 自动部署</Text>
+    </Box>
+    <Box style={{ padding: '8px 18px', borderRadius: 18, background: 'rgba(255,255,255,0.12)' }}>
+      <Text style={{ fontSize: 14, color: '#E6EFF8' }}>多端适配</Text>
+    </Box>
+  </Box>
+</Slide>

@@ -1,0 +1,57 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 60 }}>
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 20 }}>
+    <Box style={{ width: 44, height: 44, borderRadius: 8, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#ffffff' }}>05</Text>
+    </Box>
+    <Box>
+      <Text style={{ fontSize: 14, color: '#3D7BD9', letterSpacing: 2 }}>优化</Text>
+      <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#1A2230', marginTop: 4 }}>优化了什么：前后对比</Text>
+    </Box>
+  </Box>
+  <Box style={{ width: 1160, height: 1, background: '#E5E7EB', marginBottom: 24 }} />
+
+  {/* 表头 */}
+  <Box style={{ flexDirection: 'row', marginBottom: 12 }}>
+    <Box style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      <Box style={{ width: 28, height: 28, borderRadius: 14, background: '#D9534F', justifyContent: 'center', alignItems: 'center' }}>
+        <FAIcon name='times' style={{ fill: '#ffffff', width: 14, height: 14 }} />
+      </Box>
+      <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#C7586B' }}>优化前</Text>
+    </Box>
+    <Box style={{ width: 60, justifyContent: 'center', alignItems: 'center' }}>
+      <FAIcon name='arrow-right' style={{ fill: '#3D7BD9', width: 28, height: 28 }} />
+    </Box>
+    <Box style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      <Box style={{ width: 28, height: 28, borderRadius: 14, background: '#1F6E4E', justifyContent: 'center', alignItems: 'center' }}>
+        <FAIcon name='check' style={{ fill: '#ffffff', width: 14, height: 14 }} />
+      </Box>
+      <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1F6E4E' }}>优化后</Text>
+    </Box>
+  </Box>
+
+  {/* 三组对比卡片 */}
+  <Box style={{ gap: 12 }}>
+    {[
+      { k: 'AI 调用', before: 'Ollama 同步阻塞，卡住请求线程池', after: 'async + 信号量 + 超时兜底，自动降级' },
+      { k: 'SQLite 并发', before: '并发写直接报 database is locked', after: 'WAL + busy_timeout，等待而非报错' },
+      { k: 'AI 挂掉时', before: '核心功能可能瘫痪', after: '诚实降级到规则引擎，功能不停' },
+      { k: '进程挂了', before: '需要手动重启服务', after: '看门狗 + healthcheck 自动拉起' },
+      { k: '接口防护', before: '登录/扫描可被暴力调用', after: '分级限流，超限 429 + Retry-After' },
+    ].map((item, i) => (
+      <Box key={i} style={{ flexDirection: 'row', alignItems: 'stretch', gap: 12 }}>
+        <Box style={{ width: 110, justifyContent: 'center', alignItems: 'center', background: '#F0F5FC', borderRadius: 8 }}>
+          <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#1E4FA8', textAlign: 'center' }}>{item.k}</Text>
+        </Box>
+        <Box style={{ flex: 1, padding: '12px 18px', background: '#F9ECEE', borderRadius: 8, borderLeft: '4px solid #D9534F', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 15, color: '#7C1428', fontWeight: 'bold' }}>{item.before}</Text>
+        </Box>
+        <Box style={{ width: 40, justifyContent: 'center', alignItems: 'center' }}>
+          <FAIcon name='arrow-right' style={{ fill: '#3D7BD9', width: 22, height: 22 }} />
+        </Box>
+        <Box style={{ flex: 1, padding: '12px 18px', background: '#E9F3EE', borderRadius: 8, borderLeft: '4px solid #1F6E4E', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 15, color: '#124B36', fontWeight: 'bold' }}>{item.after}</Text>
+        </Box>
+      </Box>
+    ))}
+  </Box>
+</Slide>

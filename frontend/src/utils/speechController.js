@@ -29,11 +29,11 @@ let speechRateScale = 1.0          // 语速倍率（0.7~1.3），由后端 /spe
 let bargeInEnabled = true          // 是否开启自动语音打断
 let interruptHandler = null        // 检测到用户开口时回调（通常 POST /companion/coach/interrupt）
 
-// "强制晓晓（后端）"兜底开关：为 true 时跳过"浏览器自然音优先"策略，
-// 强制走后端 edge-tts（晓晓/云希），防止浏览器机械音当主音色。localStorage 持久化。
+// "强制晓晓（后端）"开关：默认 true —— 数字人固定走后端 edge-tts（晓晓普通话），
+// 避免浏览器本地语音（可能被设成粤语/机械音）当主音色。localStorage 显式存 '0' 才关闭。
 const FORCE_EDGE_KEY = 'dh_force_edge_tts'
 let forceEdgeTTS = (function () {
-  try { return localStorage.getItem(FORCE_EDGE_KEY) === '1' } catch (_) { return false }
+  try { return localStorage.getItem(FORCE_EDGE_KEY) !== '0' } catch (_) { return true }
 })()
 
 // VAD 相关

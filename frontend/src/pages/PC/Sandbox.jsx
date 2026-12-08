@@ -13,6 +13,7 @@ import { listScenes } from '../../api/scenes'
 import { isAllowedScene } from '../../utils/sceneFilter'
 import { scanText, simulateStep, submitFeedback, asList } from '../../api'
 import { useMascotStore, moodFromLevel } from '../../store/mascotStore'
+import { notifySandboxStep } from '../../utils/companionEvents'
 
 const DEMO = '实验前未佩戴护目镜，直接打开浓硫酸试剂瓶。\n将水倒入浓硫酸中稀释。\n实验结束后未关闭酒精灯就离开实验室。'
 
@@ -240,6 +241,8 @@ export default function Sandbox() {
       // 驱动小助手联动：高危时摆出 alert 跑路动作 + 红色警示，安全时给赞许
       const m = moodFromLevel(res.level)
       setMood(m, m === 'alert' ? 15000 : 6000)
+      // 数字人开口提醒：高危操作强制出声（沙盘无舞台也播），中低危/安全仅数字人在台上时播
+      notifySandboxStep({ step: s, result: res }, timeline.length)
       setStepInput('')
     } catch (e) {
       setLiveError(e.message)

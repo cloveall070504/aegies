@@ -1,0 +1,27 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 60 }}>
+  {/* 标题区 */}
+  <Box style={{ marginBottom: 40 }}>
+    <Text style={{ fontSize: 14, color: '#3D7BD9', letterSpacing: 2 }}>CONTENTS</Text>
+    <Text style={{ fontSize: 36, fontWeight: 'bold', color: '#1A2230', marginTop: 8 }}>目录</Text>
+    <Box style={{ width: 1160, height: 1, background: '#E5E7EB', marginTop: 20 }} />
+  </Box>
+
+  {/* 五大章节 */}
+  <Box style={{ gap: 24 }}>
+    {[
+      { n: '01', t: '物料清单', d: '认识每一件硬件，核对 7 项物料', c: '#1E4FA8' },
+      { n: '02', t: '接线：三传感器一台板', d: 'DS18B20 / MQ-2 / 火焰 分别接对引脚', c: '#1E4FA8' },
+      { n: '03', t: '供电与共地', d: '3.3V / 5V / GND 总线怎么接', c: '#1E4FA8' },
+      { n: '04', t: '软件准备与烧录', d: '装 Arduino IDE 与库，改配置，上传固件', c: '#3D7BD9' },
+      { n: '05', t: '验证与排查', d: '跑通数据闭环，常见故障怎么解', c: '#3D7BD9' },
+    ].map((item, i) => (
+      <Box key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 20, padding: '16px 24px', background: i % 2 === 0 ? '#F7F9FC' : '#FFFFFF', borderRadius: 12 }}>
+        <Box style={{ width: 56, height: 56, borderRadius: 12, background: item.c, justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#ffffff' }}>{item.n}</Text>
+        </Box>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1A2230', width: 320 }}>{item.t}</Text>
+        <Text style={{ fontSize: 16, color: '#4A5568' }}>{item.d}</Text>
+      </Box>
+    ))}
+  </Box>
+</Slide>

@@ -1,0 +1,62 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 60 }}>
+  {/* 页眉 */}
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+    <Box style={{ width: 44, height: 44, borderRadius: 8, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#ffffff' }}>05</Text>
+    </Box>
+    <Box>
+      <Text style={{ fontSize: 14, color: '#3D7BD9', letterSpacing: 2 }}>排查</Text>
+      <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#1A2230', marginTop: 4 }}>常见问题排查</Text>
+    </Box>
+  </Box>
+  <Box style={{ width: 1160, height: 1, background: '#E5E7EB', marginBottom: 28 }} />
+
+  {/* 四类故障对照表 */}
+  <Table
+    style={{ width: '100%', height: 440 }}
+    defaultTextStyle={{ fontSize: 16, textAlign: 'left', color: '#1A2230' }}
+    defaultCellStyle={{
+      border: {
+        left: { width: 1, color: '#E5E7EB' },
+        right: { width: 1, color: '#E5E7EB' },
+        top: { width: 1, color: '#E5E7EB' },
+        bottom: { width: 1, color: '#E5E7EB' },
+      },
+    }}
+    cells={[
+      [
+        { text: '现象', textStyle: { bold: true, color: '#ffffff', fontSize: 17 }, cellStyle: { background: { color: '#0E3F8C' } } },
+        { text: '原因', textStyle: { bold: true, color: '#ffffff', fontSize: 17 }, cellStyle: { background: { color: '#0E3F8C' } } },
+        { text: '解决', textStyle: { bold: true, color: '#ffffff', fontSize: 17 }, cellStyle: { background: { color: '#0E3F8C' } } },
+      ],
+      [
+        { text: '串口一直 [login] HTTP -1', textStyle: { fontFamily: 'Courier New', fontSize: 15 }, cellStyle: { background: { color: '#F7F9FC' } } },
+        { text: '连不上后端 IP', cellStyle: { background: { color: '#F7F9FC' } } },
+        { text: '防火墙放行 8001 端口，确认同一网段', cellStyle: { background: { color: '#F7F9FC' } } },
+      ],
+      [
+        { text: '温度显示 -127 / 无效', textStyle: { fontFamily: 'Courier New', fontSize: 15 } },
+        { text: 'DS18B20 没接好，或缺上拉电阻' },
+        { text: '检查 DATA 线 + 补 4.7kΩ 上拉' },
+      ],
+      [
+        { text: '火焰一直不触发', textStyle: { fontFamily: 'Courier New', fontSize: 15 }, cellStyle: { background: { color: '#F7F9FC' } } },
+        { text: '模块极性相反', cellStyle: { background: { color: '#F7F9FC' } } },
+        { text: '把 readFlame() 的 == 0 改成 == 1', cellStyle: { background: { color: '#F7F9FC' } } },
+      ],
+      [
+        { text: '[report] 401 token 失效', textStyle: { fontFamily: 'Courier New', fontSize: 15 } },
+        { text: 'token 过期（正常现象）' },
+        { text: '固件会自动重登，忽略即可' },
+      ],
+    ]}
+  />
+
+  {/* 结论条 */}
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 20, padding: '14px 20px', background: '#E6EFF8', borderRadius: 10 }}>
+    <FAIcon name='wrench' style={{ fill: '#1E4FA8', width: 24, height: 24 }} />
+    <Text style={{ fontSize: 16, color: '#1A2230' }}>
+      排错顺序：<span style={{ fontWeight: 'bold' }}>先看接线 → 再看供电 → 最后看代码配置</span>。九成问题出在前两步。
+    </Text>
+  </Box>
+</Slide>

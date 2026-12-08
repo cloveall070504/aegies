@@ -1,0 +1,25 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 60 }}>
+  <Box style={{ marginBottom: 40 }}>
+    <Text style={{ fontSize: 14, color: '#3D7BD9', letterSpacing: 2 }}>CONTENTS</Text>
+    <Text style={{ fontSize: 36, fontWeight: 'bold', color: '#1A2230', marginTop: 8 }}>目录</Text>
+    <Box style={{ width: 1160, height: 1, background: '#E5E7EB', marginTop: 20 }} />
+  </Box>
+
+  <Box style={{ gap: 20 }}>
+    {[
+      { n: '01', t: '项目名字与定位', d: '是什么、解决什么问题', c: '#1E4FA8' },
+      { n: '02', t: '背景：安全问题有多严重', d: '事故数据 + 传统教育失效的原因', c: '#1E4FA8' },
+      { n: '03', t: '核心模块', d: '三角色 + 避错沙盘 + AI 引擎', c: '#1E4FA8' },
+      { n: '04', t: '自动化部署与生成亮点', d: 'CI/CD 部署 + PPT/内容生成方法', c: '#3D7BD9' },
+      { n: '05', t: '优化了什么', d: '性能、可靠、安全多维度优化清单', c: '#3D7BD9' },
+    ].map((item, i) => (
+      <Box key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 20, padding: '14px 24px', background: i % 2 === 0 ? '#F7F9FC' : '#FFFFFF', borderRadius: 12 }}>
+        <Box style={{ width: 56, height: 56, borderRadius: 12, background: item.c, justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#ffffff' }}>{item.n}</Text>
+        </Box>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1A2230', width: 300 }}>{item.t}</Text>
+        <Text style={{ fontSize: 16, color: '#4A5568' }}>{item.d}</Text>
+      </Box>
+    ))}
+  </Box>
+</Slide>

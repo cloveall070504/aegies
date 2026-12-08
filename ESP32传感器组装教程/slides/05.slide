@@ -1,0 +1,67 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 60 }}>
+  {/* 页眉 */}
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+    <Box style={{ width: 44, height: 44, borderRadius: 8, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#ffffff' }}>02</Text>
+    </Box>
+    <Box>
+      <Text style={{ fontSize: 14, color: '#3D7BD9', letterSpacing: 2 }}>接线</Text>
+      <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#1A2230', marginTop: 4 }}>接线总览：三传感器接对三个引脚</Text>
+    </Box>
+  </Box>
+  <Box style={{ width: 1160, height: 1, background: '#E5E7EB', marginBottom: 28 }} />
+
+  {/* 左右两栏：左接线表 + 右 ESP32 示意 */}
+  <Box style={{ flexDirection: 'row', gap: 40 }}>
+    {/* 左：接线表 */}
+    <Box style={{ flex: 1, gap: 16 }}>
+      {[
+        { s: 'DS18B20 温度', pin: 'GPIO4', wire: 'DATA（黄）→ GPIO4', note: 'DATA 与 3.3V 之间接 4.7kΩ 上拉', c: '#1E4FA8' },
+        { s: 'MQ-2 可燃气体', pin: 'GPIO34', wire: 'AO → GPIO34', note: '只用 AO 模拟量，DO 不接', c: '#3D7BD9' },
+        { s: '火焰传感器', pin: 'GPIO5', wire: 'DO → GPIO5', note: '用 DO 数字量，0=有火', c: '#C7586B' },
+      ].map((item, i) => (
+        <Box key={i} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 16, padding: 18, background: '#F7F9FC', borderRadius: 12 }}>
+          <Box style={{ width: 8, height: 8, borderRadius: 4, background: item.c, marginTop: 8 }} />
+          <Box style={{ flex: 1, gap: 6 }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A2230' }}>{item.s}</Text>
+            <Text style={{ fontSize: 17, color: '#1E4FA8', fontWeight: 'bold' }}>{item.pin}</Text>
+            <Text style={{ fontSize: 15, color: '#4A5568' }}>{item.wire}</Text>
+            <Text style={{ fontSize: 14, color: '#4A5568' }}>{item.note}</Text>
+          </Box>
+        </Box>
+      ))}
+    </Box>
+
+    {/* 右：ESP32 引脚示意 SVG */}
+    <Box style={{ width: 460, alignItems: 'center', justifyContent: 'center' }}>
+      <svg width={440} height={420} viewBox='0 0 440 420'>
+        {/* 板体 */}
+        <rect x='60' y='30' width='320' height='360' rx='16' fill='#0E3F8C' />
+        <rect x='80' y='50' width='280' height='320' rx='8' fill='#123A73' />
+        {/* 芯片 */}
+        <rect x='150' y='150' width='140' height='140' rx='6' fill='#1E4FA8' />
+        <rect x='165' y='165' width='110' height='110' rx='4' fill='#2A2E35' />
+        <text x='220' y='225' textAnchor='middle' fill='#ffffff' fontSize='20' fontWeight='bold'>ESP32</text>
+        {/* 引脚排 - 左 */}
+        {[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14].map((i) => (
+          <rect key={'L'+i} x='40' y={48+i*22} width='24' height='12' rx='2' fill={i===4 ? '#FFC107' : '#5B82C7'} />
+        ))}
+        {/* 引脚排 - 右 */}
+        {[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14].map((i) => (
+          <rect key={'R'+i} x='376' y={48+i*22} width='24' height='12' rx='2' fill={i===5 ? '#FFC107' : '#5B82C7'} />
+        ))}
+        {/* GPIO4 标注 */}
+        <text x='28' y={48+4*22+10} textAnchor='middle' fill='#FFC107' fontSize='13' fontWeight='bold'>G4</text>
+        {/* GPIO5 标注 */}
+        <text x='436' y={48+5*22+10} textAnchor='middle' fill='#FFC107' fontSize='13' fontWeight='bold'>G5</text>
+        {/* GPIO34 标注（顶部） */}
+        <text x='220' y='45' textAnchor='middle' fill='#FFC107' fontSize='14' fontWeight='bold'>G34（ADC）</text>
+        {/* 电源标注 */}
+        <text x='140' y='40' textAnchor='middle' fill='#A9C3E8' fontSize='12'>3.3V</text>
+        <text x='300' y='40' textAnchor='middle' fill='#A9C3E8' fontSize='12'>5V</text>
+        <text x='220' y='408' textAnchor='middle' fill='#A9C3E8' fontSize='12'>GND（共地）</text>
+      </svg>
+      <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 8 }}>黄色 = 三个传感器的信号引脚位置</Text>
+    </Box>
+  </Box>
+</Slide>

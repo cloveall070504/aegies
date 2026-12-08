@@ -1,0 +1,62 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 60 }}>
+  {/* 页眉 */}
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+    <Box style={{ width: 44, height: 44, borderRadius: 8, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#ffffff' }}>04</Text>
+    </Box>
+    <Box>
+      <Text style={{ fontSize: 14, color: '#3D7BD9', letterSpacing: 2 }}>软件准备</Text>
+      <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#1A2230', marginTop: 4 }}>安装 Arduino IDE 与三个库</Text>
+    </Box>
+  </Box>
+  <Box style={{ width: 1160, height: 1, background: '#E5E7EB', marginBottom: 28 }} />
+
+  {/* 左：安装步骤（时间轴式） */}
+  <Box style={{ flexDirection: 'row', gap: 40 }}>
+    <Box style={{ flex: 1, gap: 0 }}>
+      {[
+        { n: '1', t: '装 Arduino IDE', d: '官网下载，或直接用 PlatformIO' },
+        { n: '2', t: '加 ESP32 支持包', d: '首选项加板管理器网址' },
+        { n: '3', t: '装三个库', d: '工具 → 管理库，搜索安装' },
+      ].map((item, i) => (
+        <Box key={i} style={{ flexDirection: 'row', gap: 20, alignItems: 'flex-start' }}>
+          {/* 竖线 + 节点 */}
+          <Box style={{ width: 40, alignItems: 'center' }}>
+            <Box style={{ width: 36, height: 36, borderRadius: 18, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+              <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#ffffff' }}>{item.n}</Text>
+            </Box>
+            {i < 2 && <Box style={{ width: 2, height: 56, background: '#D6DCE5' }} />}
+          </Box>
+          <Box style={{ flex: 1, paddingBottom: 28 }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A2230' }}>{item.t}</Text>
+            <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 4 }}>{item.d}</Text>
+          </Box>
+        </Box>
+      ))}
+    </Box>
+
+    {/* 右：三个库 + 支持包网址 */}
+    <Box style={{ flex: 1, gap: 16 }}>
+      <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1A2230' }}>三个必装库</Text>
+      {[
+        { l: 'ArduinoJson', a: 'Benoit Blanchon', u: 'JSON 打包/解析' },
+        { l: 'OneWire', a: 'Paul Stoffregen', u: '单总线通信' },
+        { l: 'DallasTemperature', a: 'Miles Burton', u: 'DS18B20 读数' },
+      ].map((item, i) => (
+        <Box key={i} style={{ padding: '14px 18px', background: '#F7F9FC', borderRadius: 10, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <FAIcon name='cube' style={{ fill: '#1E4FA8', width: 20, height: 20 }} />
+          <Box style={{ flex: 1 }}>
+            <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A2230' }}>{item.l}</Text>
+            <Text style={{ fontSize: 14, color: '#4A5568' }}>{item.a} · {item.u}</Text>
+          </Box>
+        </Box>
+      ))}
+
+      {/* 支持包网址 */}
+      <Box style={{ padding: '14px 18px', background: '#0E3F8C', borderRadius: 10 }}>
+        <Text style={{ fontSize: 14, color: '#A9C3E8', marginBottom: 6 }}>ESP32 支持包网址（首选项 → 附加开发板管理器网址）</Text>
+        <Text style={{ fontSize: 13, color: '#ffffff', lineHeight: 1.5 }}>https://espressif.github.io/arduino-esp32/package_esp32_index.json</Text>
+      </Box>
+    </Box>
+  </Box>
+</Slide>

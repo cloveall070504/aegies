@@ -41,13 +41,10 @@ const MENU_TEACHER = [
 // 管理员：纯系统治理者视角（7 项，聚焦用户/配置/总览）
 const MENU_ADMIN = [
   { to: '/dashboard', label: '系统总览', icon: '🏠' },
-  { to: '/users', label: '用户管理', icon: '👤' },
+  { to: '/admin', label: '后台管理', icon: '🛡️' },
   { to: '/cases-manage', label: '案例总库', icon: '📝' },
   { to: '/risk-points', label: '风险点总库', icon: '📌' },
-  { to: '/settings', label: '系统设置', icon: '⚙️' },
-  { to: '/system-info', label: '系统信息', icon: '📡' },
   { to: '/training-report', label: '培训报告', icon: '📑' },
-  { to: '/admin', label: '组织风险画像', icon: '🗂️' },
 ]
 
 export default function PCLayout({ children }) {

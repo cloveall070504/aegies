@@ -1,0 +1,57 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 60 }}>
+  {/* 页眉 */}
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+    <Box style={{ width: 44, height: 44, borderRadius: 8, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#ffffff' }}>03</Text>
+    </Box>
+    <Box>
+      <Text style={{ fontSize: 14, color: '#3D7BD9', letterSpacing: 2 }}>供电与共地</Text>
+      <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#1A2230', marginTop: 4 }}>三路传感器怎么供电、怎么共地</Text>
+    </Box>
+  </Box>
+  <Box style={{ width: 1160, height: 1, background: '#E5E7EB', marginBottom: 28 }} />
+
+  {/* 三栏：供电电压对照 */}
+  <Box style={{ flexDirection: 'row', gap: 24, marginBottom: 32 }}>
+    {[
+      { s: 'DS18B20', v: '3.3V', d: '信号电平低，接 3.3V 最稳', c: '#1E4FA8', icon: 'thermometer' },
+      { s: 'MQ-2', v: '5V', d: '加热丝耗电，优先 5V 供电', c: '#3D7BD9', icon: 'wind' },
+      { s: '火焰传感器', v: '5V', d: '按模块丝印标注来', c: '#C7586B', icon: 'fire' },
+    ].map((item, i) => (
+      <Box key={i} style={{ flex: 1, padding: 24, background: '#F7F9FC', borderRadius: 14, alignItems: 'center', gap: 12 }}>
+        <Box style={{ width: 52, height: 52, borderRadius: 12, background: item.c, justifyContent: 'center', alignItems: 'center' }}>
+          <FAIcon name={item.icon} style={{ fill: '#ffffff', width: 26, height: 26 }} />
+        </Box>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A2230' }}>{item.s}</Text>
+        <Text style={{ fontSize: 32, fontWeight: 'bold', color: item.c }}>{item.v}</Text>
+        <Text style={{ fontSize: 15, color: '#4A5568', textAlign: 'center' }}>{item.d}</Text>
+      </Box>
+    ))}
+  </Box>
+
+  {/* 共地原则 */}
+  <Box style={{ padding: 20, background: '#0E3F8C', borderRadius: 14 }}>
+    <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#ffffff', marginBottom: 12 }}>共地原则：所有 GND 接到同一条地线上</Text>
+    <Box style={{ flexDirection: 'row', gap: 24 }}>
+      <Box style={{ flex: 1, gap: 8 }}>
+        <Text style={{ fontSize: 16, color: '#A9C3E8' }}>三个传感器的 GND</Text>
+        <Text style={{ fontSize: 18, color: '#ffffff', fontWeight: 'bold' }}>→ 面包板同一排</Text>
+      </Box>
+      <Box style={{ width: 40, justifyContent: 'center', alignItems: 'center' }}>
+        <FAIcon name='arrow-right' style={{ fill: '#FFC107', width: 24, height: 24 }} />
+      </Box>
+      <Box style={{ flex: 1, gap: 8 }}>
+        <Text style={{ fontSize: 16, color: '#A9C3E8' }}>再接到 ESP32 的 GND</Text>
+        <Text style={{ fontSize: 18, color: '#FFC107', fontWeight: 'bold' }}>保证电位一致，读数才准</Text>
+      </Box>
+    </Box>
+  </Box>
+
+  {/* 结论条 */}
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 20, padding: '14px 20px', background: '#E6EFF8', borderRadius: 10 }}>
+    <FAIcon name='lightbulb' style={{ fill: '#1E4FA8', width: 24, height: 24 }} />
+    <Text style={{ fontSize: 16, color: '#1A2230' }}>
+      不确定模块供电电压时，<span style={{ fontWeight: 'bold' }}>先接 3.3V 试</span>，读数异常再换 5V——信号线电平必须能进 ESP32（3.3V 逻辑）。
+    </Text>
+  </Box>
+</Slide>

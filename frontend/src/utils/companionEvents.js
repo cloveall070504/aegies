@@ -32,6 +32,17 @@ function speak(text, opts = {}) {
   useDigitalHumanStore.getState().speak(text, opts)
 }
 
+/**
+ * 高危操作强制播报：无论数字人是否在台上都出声。
+ * 用于沙盘 / 手机 AR / 摄像头等「无数字人舞台」的独立路由页 ——
+ * 用户发生高危操作时，即便没有数字人形象，也要让声音提醒出来（纯声音提醒）。
+ * 安全口径：台词仍来自业务数据（判定结果），这里只决定"要不要出声"。
+ */
+export function notifyHighRisk(text, { expression = 'alert', ms = 9000 } = {}) {
+  if (!text) return
+  useDigitalHumanStore.getState().speak(text, { expression, ms })
+}
+
 /* ================= 场景 1：避错沙盘 · 实时操作教练 ================= */
 
 const LEVEL_PREFIX = {
@@ -55,7 +66,14 @@ export function notifySandboxStep(entry, idx) {
     const firstLine = String(r.correction).split('\n').filter(Boolean)[0]
     if (firstLine) parts.push(`正确做法：${firstLine}`)
   }
-  speak(parts.join(' '), { expression: LEVEL_EXPR[r.level] || 'calm', ms: 9000 })
+  const line = parts.join(' ')
+  const expr = LEVEL_EXPR[r.level] || 'calm'
+  // 高危（high）→ 强制出声（沙盘无数字人舞台也要提醒）；中低危/安全 → 仅数字人在台上时播报
+  if (r.level === 'high') {
+    notifyHighRisk(line, { expression: expr, ms: 9000 })
+  } else {
+    speak(line, { expression: expr, ms: 9000 })
+  }
 }
 
 /** 一轮推演结束（终止或重新开始）：3 句话总结——哪对了、哪错了、下次注意什么 */

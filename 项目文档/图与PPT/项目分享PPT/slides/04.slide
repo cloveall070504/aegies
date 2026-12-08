@@ -1,0 +1,39 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 60 }}>
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+    <Box style={{ width: 44, height: 44, borderRadius: 8, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#ffffff' }}>01</Text>
+    </Box>
+    <Box>
+      <Text style={{ fontSize: 14, color: '#3D7BD9', letterSpacing: 2 }}>项目定位</Text>
+      <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#1A2230', marginTop: 4 }}>项目是什么</Text>
+    </Box>
+  </Box>
+  <Box style={{ width: 1160, height: 1, background: '#E5E7EB', marginBottom: 28 }} />
+
+  {/* 一句话定位 */}
+  <Box style={{ padding: 24, background: '#0E3F8C', borderRadius: 14, marginBottom: 32 }}>
+    <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#ffffff', lineHeight: 1.5 }}>
+      一个面向化学实验安全的 AI 实训平台，让学生在虚拟环境里「安全地犯错」
+    </Text>
+    <Text style={{ fontSize: 16, color: '#A9C3E8', marginTop: 8 }}>
+      技术底座：反向 RAG + 双 Agent（Actor/Critic）+ 规则引擎，规则为「唯一真相源」
+    </Text>
+  </Box>
+
+  {/* 解决的核心矛盾 */}
+  <Box style={{ flexDirection: 'row', gap: 24 }}>
+    {[
+      { c: '#1E4FA8', icon: 'exclamation-triangle', t: '现实课堂不敢犯错', d: '把水倒进浓硫酸、不戴护目镜碰腐蚀性试剂——真做就是事故，绝对不能让学生试' },
+      { c: '#3D7BD9', icon: 'brain', t: '光讲规则记不住', d: '安全教育最大的痛点是「知道」和「做到」之间隔着一层，背条文根本记不牢' },
+      { c: '#C7586B', icon: 'shield-alt', t: '平台让犯错变安全', d: '在虚拟环境真做一遍危险操作，AI 演算后果，数字人纠正，刻骨铭心' },
+    ].map((item, i) => (
+      <Box key={i} style={{ flex: 1, padding: 24, background: '#F7F9FC', borderRadius: 14, gap: 14 }}>
+        <Box style={{ width: 52, height: 52, borderRadius: 12, background: item.c, justifyContent: 'center', alignItems: 'center' }}>
+          <FAIcon name={item.icon} style={{ fill: '#ffffff', width: 26, height: 26 }} />
+        </Box>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A2230' }}>{item.t}</Text>
+        <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.6 }}>{item.d}</Text>
+      </Box>
+    ))}
+  </Box>
+</Slide>

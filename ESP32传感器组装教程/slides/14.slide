@@ -1,0 +1,55 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 60 }}>
+  {/* 页眉 */}
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+    <Box style={{ width: 44, height: 44, borderRadius: 8, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#ffffff' }}>05</Text>
+    </Box>
+    <Box>
+      <Text style={{ fontSize: 14, color: '#3D7BD9', letterSpacing: 2 }}>验证</Text>
+      <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#1A2230', marginTop: 4 }}>数据闭环：从硬件到 AI 告警</Text>
+    </Box>
+  </Box>
+  <Box style={{ width: 1160, height: 1, background: '#E5E7EB', marginBottom: 28 }} />
+
+  {/* 链路图 SVG */}
+  <svg width={1160} height={330} viewBox='0 0 1160 330'>
+    {/* 五个节点 */}
+    {[
+      { x: 40, label: '传感器', sub: '温度/气体/火焰', c: '#1E4FA8' },
+      { x: 280, label: 'ESP32', sub: '采集 + 上报', c: '#1E4FA8' },
+      { x: 520, label: '后端接口', sub: '/sensor/report', c: '#3D7BD9' },
+      { x: 760, label: '规则引擎', sub: '阈值判定', c: '#3D7BD9' },
+      { x: 1000, label: 'AI 告警', sub: '后果 + 纠正', c: '#C7586B' },
+    ].map((n, i) => (
+      <g key={i}>
+        <rect x={n.x} y='110' width='150' height='110' rx='14' fill={n.c} />
+        <text x={n.x + 75} y='155' textAnchor='middle' fill='#ffffff' fontSize='22' fontWeight='bold'>{n.label}</text>
+        <text x={n.x + 75} y='185' textAnchor='middle' fill='#E6EFF8' fontSize='14'>{n.sub}</text>
+        {i < 4 && (
+          <g>
+            <line x1={n.x + 150} y1='165' x2={n.x + 190} y2='165' stroke='#3D7BD9' strokeWidth='3' />
+            <polygon points={(n.x + 190) + ',165 ' + (n.x + 178) + ',158 ' + (n.x + 178) + ',172'} fill='#3D7BD9' />
+          </g>
+        )}
+      </g>
+    ))}
+    {/* 底部说明 */}
+    <text x='580' y='280' textAnchor='middle' fill='#4A5568' fontSize='17'>四条感知通路（文字 / 语音 / 视觉 / 传感器）最终汇聚到同一个规则引擎</text>
+    <text x='580' y='312' textAnchor='middle' fill='#8B97A8' fontSize='15'>判定逻辑全在后端，硬件端不写任何 AI——这是架构最大的亮点</text>
+  </svg>
+
+  {/* 阈值对照 */}
+  <Box style={{ flexDirection: 'row', gap: 20, marginTop: 24 }}>
+    {[
+      { s: '温度 ≥ 80℃', lv: 'high / medium', c: '#D9534F' },
+      { s: '可燃气体 ≥ 10%LEL', lv: 'high / medium', c: '#C7586B' },
+      { s: '检测到明火', lv: 'high', c: '#C7586B' },
+      { s: '正常范围', lv: 'none（不告警）', c: '#1F6E4E' },
+    ].map((item, i) => (
+      <Box key={i} style={{ flex: 1, padding: '16px 18px', background: '#F7F9FC', borderRadius: 10, alignItems: 'center', gap: 6 }}>
+        <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A2230' }}>{item.s}</Text>
+        <Text style={{ fontSize: 15, color: item.c, fontWeight: 'bold' }}>{item.lv}</Text>
+      </Box>
+    ))}
+  </Box>
+</Slide>
