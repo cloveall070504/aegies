@@ -1,5 +1,9 @@
 import client from './client'
 
+// 传感器（软硬件结合）：实时看板最新值 + 历史曲线
+export const getSensorLatest = () => client.get('/sensor/latest')
+export const getSensorHistory = (sensor, limit = 100) => client.get('/sensor/history', { params: { sensor, limit } })
+
 export const listCases = (params) => client.get('/cases', { params })
 export const getCaseDetail = (id) => client.get(`/cases/${id}`)
 export const reviewCase = (id, action) => client.post(`/cases/${id}/review`, { action })

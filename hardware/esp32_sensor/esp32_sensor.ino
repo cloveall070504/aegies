@@ -4,11 +4,13 @@
  * 功能：读取 DS18B20（温度）+ MQ-2（可燃气体）+ 火焰传感器（明火），
  *       登录后端拿 token 后，定时 POST 到 /api/v1/sensor/report。
  *
- * 接线（ESP32 DevKit）：
+ * 接线（ESP32-S3 DevKit）：
  *   DS18B20  数据线 -> GPIO4   （配 4.7kΩ 上拉到 3.3V）
- *   MQ-2     AO     -> GPIO34  （ADC 模拟量，35 是纯输入无内部上拉，用 34）
+ *   MQ-2     AO     -> GPIO3   （S3 ADC1_CH2；经典 ESP32 才用 GPIO34，S3 无此脚）
  *   火焰传感器 DO    -> GPIO5   （数字量，输出 0=有火 / 1=无火，按模块实际调）
  *   VCC 接 3.3V / 5V（按模块标注），GND 共地
+ *
+ * 注意：本固件按 ESP32-S3 引脚编写；若用经典 ESP32，把 PIN_MQ2 改回 34 即可。
  *
  * 依赖库（Arduino 库管理器安装）：
  *   - ArduinoJson      by Benoit Blanchon
@@ -38,10 +40,21 @@ const char* LOGIN_PASS    = "123456";
 // 采样/上报间隔（毫秒）
 const unsigned long REPORT_INTERVAL = 3000;
 
-// 引脚定义
+// 引脚定义（注意：板子为 ESP32-S3，无 GPIO34/35/36/39 这些经典 ESP32 的 ADC 脚）
+// ESP32-S3 的 ADC 引脚是 GPIO1~GPIO10(ADC1) / GPIO11~GPIO20(ADC2)
 #define PIN_DS18B20 4
-#define PIN_MQ2     34   // ADC1 通道，ESP32 可用 GPIO 32~39 里的 ADC1
-#define PIN_FLAME   5
+#define PIN_MQ2     3    // S3 ADC1_CH2，模拟量输入（AO）
+#define PIN_FLAME   5    // S3 GPIO5（数字量）
+
+// 温度传感器开关：DS18B20 需要 4.7kΩ 上拉电阻（DATA↔3V3），没有电阻时读数为 -999。
+// 暂无电阻 → 设 0 跳过温度，只跑 MQ-2 + 火焰；有电阻后改回 1 即可恢复。
+#define ENABLE_DS18B20 0
+
+// 火焰模块 DO 极性（FLAME_ACTIVE_LOW）：
+//   1 = 有火时 DO 输出低电平（常见 LM393 火焰模块：检测到火 DO=0、LED 亮）
+//   0 = 有火时 DO 输出高电平（部分模块极性相反：检测到火 DO=1、LED 亮）
+// 若模块 LED 亮了但看板仍显示「无火」，说明极性反了，把值取反（1<->0）后重新烧录。
+#define FLAME_ACTIVE_LOW 0
 
 // MQ-2 校准：把 AO 原始读数(0~4095)映射成 %LEL 的参考比例。
 // MQ-2 是定性传感器，这里按"百分比相对变化"折算，非精确 ppm。
@@ -145,8 +158,13 @@ float readGasPercent() {
 }
 
 bool readFlame() {
-  // 火焰模块 DO 通常输出：检测到火 = 0（低电平）；不同模块极性可能相反，按实际调
+  // 火焰模块 DO：FLAME_ACTIVE_LOW=1 时「有火=低电平」，=0 时「有火=高电平」。
+  // 默认为常见模块极性（有火=0）；若 LED 亮了却检测不到火，把 FLAME_ACTIVE_LOW 改 0。
+#if FLAME_ACTIVE_LOW
   return digitalRead(PIN_FLAME) == 0;
+#else
+  return digitalRead(PIN_FLAME) == 1;
+#endif
 }
 
 // ==================== 主流程 ====================
@@ -154,8 +172,10 @@ void setup() {
   Serial.begin(115200);
   pinMode(PIN_FLAME, INPUT);
 
-  // 初始化 DS18B20
+  // 初始化 DS18B20（ENABLE_DS18B20=0 时跳过，无上拉电阻会读到 -999）
+#if ENABLE_DS18B20
   ds.begin();
+#endif
 
   // 连 WiFi
   WiFi.begin(WIFI_SSID, WIFI_PASS);
@@ -195,12 +215,14 @@ void loop() {
   if (now - g_lastReport < REPORT_INTERVAL) return;
   g_lastReport = now;
 
-  // ---- 1) 温度 ----
+  // ---- 1) 温度（ENABLE_DS18B20=0 时跳过）----
+#if ENABLE_DS18B20
   float temp = readTemperature();
   if (temp != -999) {
     String lv = report("temperature", temp);
     Serial.printf("[温度] %.1f℃ -> %s\n", temp, lv.length() ? lv.c_str() : "上报失败");
   }
+#endif
 
   // ---- 2) 可燃气体 ----
   float gas = readGasPercent();

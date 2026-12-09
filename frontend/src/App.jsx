@@ -32,6 +32,7 @@ import InferReview from './pages/PC/InferReview'
 import TrainingReportTeacher from './pages/PC/TrainingReportTeacher'
 import SystemInfo from './pages/PC/SystemInfo'
 import UsersPage from './pages/PC/UsersPage'
+import SensorDashboard from './pages/PC/SensorDashboard'
 
 // 布局
 import PCLayout from './layouts/PCLayout'
@@ -198,6 +199,11 @@ export default function App() {
       <Route
         path="/training/:sceneCode"
         element={<Protected><PCLayout><TrainingReport /></PCLayout></Protected>}
+      />
+      {/* 教师/管理员：传感器实时看板（ESP32 硬件接入） */}
+      <Route
+        path="/sensors"
+        element={<RoleGuard roles={['teacher', 'admin']}><PCLayout><SensorDashboard /></PCLayout></RoleGuard>}
       />
       <Route path="*" element={<Navigate to={home} replace />} />
     </Routes>

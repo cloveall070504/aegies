@@ -18,6 +18,7 @@ from app.models.assignment import Assignment, AssignmentProgress
 from app.models.learning import ReviewItem, Notification
 from app.models.coach import StudentCoachProfile, CoachBadge
 from app.models.quiz_paper import QuizPaper
+from app.models.sensor_record import SensorRecord
 
 __all__ = [
     "User",
@@ -43,4 +44,5 @@ __all__ = [
     "StudentCoachProfile",
     "CoachBadge",
     "QuizPaper",
+    "SensorRecord",
 ]

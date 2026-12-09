@@ -1839,3 +1839,39 @@ body[data-theme='dark'] .page-head h1 { text-shadow: 0 0 24px rgba(34, 211, 238,
 [data-theme='light'] .mascot__bubble-card {
   background: var(--card-solid);
 }
+
+/* ===== 传感器实时看板 ===== */
+.sensor-alarm {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--red);
+  border-radius: 999px;
+  padding: 3px 10px;
+  letter-spacing: 0.5px;
+  box-shadow: 0 0 12px rgba(225, 29, 72, 0.7);
+  animation: sensorAlarmPulse 1s var(--ease) infinite;
+}
+@keyframes sensorAlarmPulse {
+  0%, 100% { box-shadow: 0 0 6px rgba(225, 29, 72, 0.4); }
+  50%      { box-shadow: 0 0 16px rgba(225, 29, 72, 0.9); }
+}
+.sensor-chart {
+  width: 100%;
+  height: 200px;
+  display: block;
+}
+.sensor-chart-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  color: var(--muted);
+  font-size: 13px;
+  border: 1px dashed var(--border);
+  border-radius: var(--r-md);
+  background: var(--card-2);
+}

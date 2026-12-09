@@ -35,6 +35,7 @@ const MENU_TEACHER = [
   { to: '/students', label: '学员管理', icon: '👥' },
   { to: '/review', label: '推演批改', icon: '🔍' },
   { to: '/training-report', label: '培训报告', icon: '📑' },
+  { to: '/sensors', label: '传感器看板', icon: '📡' },
   { to: '/admin', label: '组织风险画像', icon: '🗂️' },
 ]
 
