@@ -29,7 +29,6 @@ import QuizManagement from './pages/PC/QuizManagement'
 import RiskPointManagement from './pages/PC/RiskPointManagement'
 import InferReview from './pages/PC/InferReview'
 import TrainingReportTeacher from './pages/PC/TrainingReportTeacher'
-import SystemInfo from './pages/PC/SystemInfo'
 import SystemSettings from './pages/PC/SystemSettings'
 import UsersPage from './pages/PC/UsersPage'
 import SensorDashboard from './pages/PC/SensorDashboard'
@@ -150,7 +149,6 @@ export default function App() {
         <Route path="users" element={<UsersPage />} />
         <Route path="admins" element={<RoleGuard roles={['superadmin']}><UsersPage /></RoleGuard>} />
         <Route path="settings" element={<SystemSettings />} />
-        <Route path="system" element={<SystemInfo />} />
       </Route>
       <Route
         path="/assignments"

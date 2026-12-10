@@ -13,7 +13,6 @@ const MENU = [
   { to: '/admin/org', label: '组织风险画像', icon: '📊' },
   { to: '/admin/users', label: '教师账号', icon: '👥' },
   { to: '/admin/settings', label: '系统设置', icon: '⚙️' },
-  { to: '/admin/system', label: '系统信息', icon: '📡' },
 ]
 
 // 超级管理员只管管理员账号，不重复显示教师账号入口
