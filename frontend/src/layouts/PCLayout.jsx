@@ -38,7 +38,7 @@ const MENU_TEACHER = [
   { to: '/review', label: '推演批改', icon: '🔍' },
   { to: '/training-report', label: '培训报告', icon: '📑' },
   { to: '/sensors', label: '传感器看板', icon: '📡' },
-  { to: '/admin', label: '组织风险画像', icon: '🗂️' },
+  { to: '/org-profile', label: '组织风险画像', icon: '🗂️' },
 ]
 
 // 管理员：纯系统治理者视角（7 项，聚焦用户/配置/总览）

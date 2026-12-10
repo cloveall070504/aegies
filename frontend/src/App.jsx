@@ -165,6 +165,11 @@ export default function App() {
         path="/student-accounts"
         element={<RoleGuard roles={['teacher']}><PCLayout><UsersPage /></PCLayout></RoleGuard>}
       />
+      {/* 教师：本班组织风险画像（只读，后端强制锁定本班） */}
+      <Route
+        path="/org-profile"
+        element={<RoleGuard roles={['teacher']}><PCLayout><AdminDashboard /></PCLayout></RoleGuard>}
+      />
       {/* PC：教师内容创作台（可视化编辑场景/题库） */}
       <Route
         path="/teacher"

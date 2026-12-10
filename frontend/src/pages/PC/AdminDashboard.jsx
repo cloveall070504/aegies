@@ -9,7 +9,9 @@ export default function AdminDashboard() {
   const [data, setData] = useState(null)
   const role = useAuthStore((s) => s.user?.role)
   const mySchool = useAuthStore((s) => s.user?.school) || ''
+  const myClass = useAuthStore((s) => s.user?.department) || ''
   const isSuper = role === 'superadmin'
+  const isTeacher = role === 'teacher'
   const [orgId, setOrgId] = useState('default_org')
   const [school, setSchool] = useState('')
   const [schools, setSchools] = useState([])
@@ -60,7 +62,7 @@ export default function AdminDashboard() {
 
   return (
     <div>
-      <h1 className="page-title">{isSuper ? '超级管理端 · 跨校视角' : '管理端'}</h1>
+      <h1 className="page-title">{isTeacher ? '本班组织风险画像' : isSuper ? '超级管理端 · 跨校视角' : '管理端'}</h1>
       <div style={{ display: 'flex', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
         <button className={tab === 'org' ? 'btn' : 'btn-outline'} onClick={() => setTab('org')}>📊 组织风险画像</button>
         {['admin', 'superadmin'].includes(role) && (
@@ -93,22 +95,32 @@ export default function AdminDashboard() {
             </select>
           </>
         )}
-        <label className="muted">组织/班级：</label>
-        <select className="select" style={{ maxWidth: 220 }} value={orgId} onChange={(e) => setOrgId(e.target.value)}>
-          <option value="default_org">全部（默认）</option>
-          {availableOrgs.map((o) => (
-            <option key={o} value={o}>{o}</option>
-          ))}
-        </select>
-        <button className="btn" onClick={() => load()}>查询</button>
-        <button className="btn-outline" onClick={genReport} disabled={generating}>
-          {generating ? <><span className="spinner" /> 生成中…</> : '📑 生成组织报告'}
-        </button>
+        {isTeacher ? (
+          <span className="badge">📌 {myClass || '本班'}</span>
+        ) : (
+          <>
+            <label className="muted">组织/班级：</label>
+            <select className="select" style={{ maxWidth: 220 }} value={orgId} onChange={(e) => setOrgId(e.target.value)}>
+              <option value="default_org">全部（默认）</option>
+              {availableOrgs.map((o) => (
+                <option key={o} value={o}>{o}</option>
+              ))}
+            </select>
+            <button className="btn" onClick={() => load()}>查询</button>
+          </>
+        )}
+        {!isTeacher && (
+          <button className="btn-outline" onClick={genReport} disabled={generating}>
+            {generating ? <><span className="spinner" /> 生成中…</> : '📑 生成组织报告'}
+          </button>
+        )}
       </div>
       <div className="muted" style={{ fontSize: 12, marginBottom: 10 }}>
-        {isSuper
-          ? `当前视角：${school || '全部学校'} · 可切换学校查看各校组织风险画像`
-          : `当前视角：${mySchool || '未分配学校'} · 仅展示本校数据`}
+        {isTeacher
+          ? `当前班级：${myClass || '本班'} · 仅展示本班学生数据`
+          : isSuper
+            ? `当前视角：${school || '全部学校'} · 可切换学校查看各校组织风险画像`
+            : `当前视角：${mySchool || '未分配学校'} · 仅展示本校数据`}
       </div>
       {error && <div className="alert alert-error">{error}</div>}
 

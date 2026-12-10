@@ -24,8 +24,15 @@ def _visible_school(actor: User, school: str = "") -> str:
     return actor.school or ""
 
 
-def _resolve_members(db: Session, org_id: str, school: str = "") -> list[User]:
-    """解析组织成员：先按学校隔离，再按 department 匹配；supadmin school 为空则跨校。"""
+def _visible_org(actor: User, org_id: str = "") -> str:
+    """教师强制锁定到所带班级，不能通过 org_id 参数切到别的班。"""
+    if actor.role == "teacher":
+        return actor.department or "default_org"
+    return org_id or actor.department or "default_org"
+
+
+def _resolve_members(db: Session, org_id: str, school: str = "", strict: bool = False) -> list[User]:
+    """解析组织成员：先按学校隔离，再按 department 匹配；strict 时不兜底全校。"""
     q = db.query(User)
     if school:
         q = q.filter(User.school == school)
@@ -35,12 +42,14 @@ def _resolve_members(db: Session, org_id: str, school: str = "") -> list[User]:
         scoped = q.filter(User.department == org_id).all()
         if scoped and any(m.role == "student" for m in scoped):
             return scoped
-    # 兜底：该校（或全部）非管理员用户
-    return q.all()
+        if strict:
+            return []
+    # 教师严格限定本班；其余角色兜底为该校（或全部）非管理员用户
+    return [] if strict else q.all()
 
 
-def _build_org_profile(db: Session, org_id: str, org_name: str, school: str = "") -> OrgProfile:
-    members = _resolve_members(db, org_id, school)
+def _build_org_profile(db: Session, org_id: str, org_name: str, school: str = "", strict: bool = False) -> OrgProfile:
+    members = _resolve_members(db, org_id, school, strict)
     member_ids = [m.id for m in members]
 
     records = (
@@ -116,9 +125,9 @@ def org_dashboard(
     db: Session = Depends(get_db),
 ):
     visible_school = _visible_school(user, school)
-    if not org_id:
-        org_id = user.department or "default_org"
-    org = _build_org_profile(db, org_id, org_id, visible_school)
+    is_teacher = user.role == "teacher"
+    org_id = _visible_org(user, org_id)
+    org = _build_org_profile(db, org_id, org_id, visible_school, strict=is_teacher)
     data = org.to_dict(brief=(client_type == "mobile"))
     # 列出可用的组织（部门）供前端切换：按学校隔离
     dq = db.query(User.department).filter(
@@ -127,7 +136,8 @@ def org_dashboard(
     if visible_school:
         dq = dq.filter(User.school == visible_school)
     departments = dq.distinct().all()
-    data["available_orgs"] = [d[0] for d in departments]
+    # 教师只能看到本班，不暴露其他班级切换项
+    data["available_orgs"] = [user.department] if is_teacher and user.department else [d[0] for d in departments]
     data["visible_school"] = visible_school
     # superadmin 可见的学校列表（供跨校切换）
     if user.role == "superadmin":
@@ -146,9 +156,8 @@ def org_members(
     db: Session = Depends(get_db),
 ):
     visible_school = _visible_school(user, school)
-    if not org_id:
-        org_id = user.department or "default_org"
-    members = _resolve_members(db, org_id, visible_school)
+    org_id = _visible_org(user, org_id)
+    members = _resolve_members(db, org_id, visible_school, strict=(user.role == "teacher"))
     return ok([m.to_dict() for m in members])
 
 
@@ -161,9 +170,8 @@ def students_overview(
 ):
     """学员风险概览（教师/管理员/超管）：按学校隔离，每位学生的推演风险统计。"""
     visible_school = _visible_school(user, school)
-    if not org_id:
-        org_id = user.department or "default_org"
-    members = _resolve_members(db, org_id, visible_school)
+    org_id = _visible_org(user, org_id)
+    members = _resolve_members(db, org_id, visible_school, strict=(user.role == "teacher"))
     students = [m for m in members if m.role == "student"]
 
     rows = []
@@ -220,9 +228,8 @@ def operation_records(
 ):
     """推演批改（教师/管理员/超管）：按学校隔离，列出学员推演记录。"""
     visible_school = _visible_school(user, school)
-    if not org_id:
-        org_id = user.department or "default_org"
-    members = _resolve_members(db, org_id, visible_school)
+    org_id = _visible_org(user, org_id)
+    members = _resolve_members(db, org_id, visible_school, strict=(user.role == "teacher"))
     student_ids = [m.id for m in members if m.role == "student"]
     user_map = {m.id: m for m in members}
 
