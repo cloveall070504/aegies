@@ -22,7 +22,6 @@ const MENU_STUDENT = [
   { to: '/cases', label: '案例库', icon: '📚' },
   { to: '/profile', label: '个人画像', icon: '👤' },
   { to: '/training', label: '学习中心', icon: '🎓' },
-  { to: '/docs', label: '文档管理', icon: '📄' },
 ]
 
 // 教师：纯教学管理者视角（8 项，全部为"建/管/批"，不重复学生的练/学）
@@ -30,6 +29,7 @@ const MENU_TEACHER = [
   { to: '/dashboard', label: '教学工作台', icon: '🏠' },
   { to: '/cases-manage', label: '案例管理', icon: '📝' },
   { to: '/risk-points', label: '风险点管理', icon: '📌' },
+  { to: '/docs', label: '文档管理', icon: '📄' },
   { to: '/quiz-manage', label: '题库管理', icon: '🧰' },
   { to: '/assignments', label: '作业布置', icon: '📋' },
   { to: '/students', label: '学员管理', icon: '👥' },

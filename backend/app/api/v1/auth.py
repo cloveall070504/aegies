@@ -29,6 +29,9 @@ def login(req: LoginRequest, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.username == req.username).first()
     if not user or not verify_password(req.password, user.password_hash):
         return fail("用户名或密码错误", code=401)
+    # 账号被停用（is_active=False）时禁止登录，且不提示具体原因（避免枚举账号状态）
+    if user.is_active is False:
+        return fail("账号已停用，请联系管理员", code=403)
     token = create_access_token(user.id, user.role)
     return ok({"token": token, "user": user.to_dict()})
 

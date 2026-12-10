@@ -28,6 +28,9 @@ def get_current_user(
     user = db.get(User, user_id)
     if user is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="用户不存在")
+    # 账号被停用后，已签发的 token 也立即失效（不能继续访问）
+    if user.is_active is False:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="账号已停用")
     return user
 
 
@@ -46,6 +49,8 @@ def get_current_user_optional(
     user = db.get(User, int(payload.get("sub", 0)))
     if user is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="用户不存在")
+    if user.is_active is False:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="账号已停用")
     return user
 
 

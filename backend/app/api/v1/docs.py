@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, File, Form, UploadFile
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.core.deps import get_current_user
+from app.core.deps import require_roles
 from app.database import get_db
 from app.models.document import Document
 from app.models.risk_point import RiskPoint
@@ -23,7 +23,7 @@ ALLOWED_EXT = {".pdf", ".doc", ".docx", ".txt", ".md"}
 async def upload(
     file: UploadFile = File(...),
     scene_type: str = Form("general"),
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_roles("teacher", "admin")),
     db: Session = Depends(get_db),
 ):
     suffix = Path(file.filename or "").suffix.lower()
@@ -62,13 +62,13 @@ async def upload(
 
 
 @router.get("")
-def list_docs(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def list_docs(user: User = Depends(require_roles("teacher", "admin")), db: Session = Depends(get_db)):
     items = db.query(Document).order_by(Document.id.desc()).limit(100).all()
     return ok([d.to_dict() for d in items])
 
 
 @router.get("/{doc_id}/risks")
-def doc_risks(doc_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def doc_risks(doc_id: int, user: User = Depends(require_roles("teacher", "admin")), db: Session = Depends(get_db)):
     doc = db.get(Document, doc_id)
     if not doc:
         return fail("文档不存在", code=404)
@@ -77,13 +77,10 @@ def doc_risks(doc_id: int, user: User = Depends(get_current_user), db: Session =
 
 
 @router.delete("/{doc_id}")
-def delete_doc(doc_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def delete_doc(doc_id: int, user: User = Depends(require_roles("teacher", "admin")), db: Session = Depends(get_db)):
     doc = db.get(Document, doc_id)
     if not doc:
         return fail("文档不存在", code=404)
-    # 权限：教师 / 安全员 / 管理员 或 上传者本人
-    if user.role not in ("teacher", "admin", "safety") and doc.uploaded_by != user.id:
-        return fail("无权限删除该文档", code=403)
     # 删除关联抽取的风险点
     db.query(RiskPoint).filter(RiskPoint.doc_id == doc_id).delete()
     # 删除磁盘上的原始文件

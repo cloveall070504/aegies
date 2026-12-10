@@ -127,9 +127,10 @@ export default function App() {
         path="/cases"
         element={<Protected><PCLayout><Cases /></PCLayout></Protected>}
       />
+      {/* 教师/管理员：文档管理与知识库构建（上传规范文档→AI抽取风险点） */}
       <Route
         path="/docs"
-        element={<Protected><PCLayout><Docs /></PCLayout></Protected>}
+        element={<RoleGuard roles={['teacher', 'admin']}><PCLayout><Docs /></PCLayout></RoleGuard>}
       />
       {/* 学生端 · 数字人主页（单页，不切路由；非学生会被 Nexus 内部重定向回工作台） */}
       <Route

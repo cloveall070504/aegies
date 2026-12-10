@@ -2,8 +2,8 @@ import { useEffect, useState, useCallback, useRef } from 'react'
 import { getSensorLatest, getSensorHistory } from '../../api'
 
 // 传感器中文名 + 单位 + 图标 + 危险阈值
+// 注：温度（DS18B20）暂无上拉电阻、固件 ENABLE_DS18B20=0 未启用，故看板不展示温度卡片
 const SENSORS = [
-  { key: 'temperature', label: '温度', unit: '℃', icon: '🌡️', danger: 80 },
   { key: 'flammable_gas', label: '可燃气体', unit: '%LEL', icon: '💨', danger: 10 },
   { key: 'flame', label: '火焰', unit: '', icon: '🔥', danger: 1 },
 ]
@@ -104,7 +104,7 @@ export default function SensorDashboard() {
       <h1 className="page-title">传感器实时看板</h1>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16, padding: '10px 14px', borderRadius: 12, background: 'rgba(59,130,246,0.1)', border: '1px solid #3b82f655' }}>
         <span style={{ fontSize: 12, fontWeight: 800, color: '#fff', background: '#3b82f6', borderRadius: 999, padding: '4px 10px' }}>物联网</span>
-        <span className="muted" style={{ fontSize: 13 }}>ESP32 传感器实时上报 · 每 2 秒自动刷新 · 火焰/气体/温度超标即告警</span>
+        <span className="muted" style={{ fontSize: 13 }}>ESP32 传感器实时上报 · 每 2 秒自动刷新 · 火焰/气体超标即告警</span>
       </div>
 
       {error && <div className="alert alert-error" style={{ marginBottom: 12 }}>{error}</div>}

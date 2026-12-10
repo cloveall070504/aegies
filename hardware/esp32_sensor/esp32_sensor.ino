@@ -54,7 +54,7 @@ const unsigned long REPORT_INTERVAL = 3000;
 //   1 = 有火时 DO 输出低电平（常见 LM393 火焰模块：检测到火 DO=0、LED 亮）
 //   0 = 有火时 DO 输出高电平（部分模块极性相反：检测到火 DO=1、LED 亮）
 // 若模块 LED 亮了但看板仍显示「无火」，说明极性反了，把值取反（1<->0）后重新烧录。
-#define FLAME_ACTIVE_LOW 0
+#define FLAME_ACTIVE_LOW 1
 
 // MQ-2 校准：把 AO 原始读数(0~4095)映射成 %LEL 的参考比例。
 // MQ-2 是定性传感器，这里按"百分比相对变化"折算，非精确 ppm。
