@@ -8,17 +8,22 @@ export default function AdminDashboard() {
   const [tab, setTab] = useState('org')
   const [data, setData] = useState(null)
   const role = useAuthStore((s) => s.user?.role)
+  const mySchool = useAuthStore((s) => s.user?.school) || ''
+  const isSuper = role === 'superadmin'
   const [orgId, setOrgId] = useState('default_org')
+  const [school, setSchool] = useState('')
+  const [schools, setSchools] = useState([])
   const [reports, setReports] = useState([])
   const [generating, setGenerating] = useState(false)
   const [error, setError] = useState('')
   const token = useAuthStore((s) => s.token)
 
-  const load = async (oid = orgId) => {
+  const load = async (oid = orgId, s = school) => {
     setError('')
     try {
-      const d = await getOrgDashboard(oid)
+      const d = await getOrgDashboard(oid, s)
       setData(d)
+      if (d?.available_schools) setSchools(d.available_schools)
     } catch (err) {
       setError(err.message)
     }
@@ -55,10 +60,10 @@ export default function AdminDashboard() {
 
   return (
     <div>
-      <h1 className="page-title">管理端</h1>
+      <h1 className="page-title">{isSuper ? '超级管理端 · 跨校视角' : '管理端'}</h1>
       <div style={{ display: 'flex', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
         <button className={tab === 'org' ? 'btn' : 'btn-outline'} onClick={() => setTab('org')}>📊 组织风险画像</button>
-        {role === 'admin' && (
+        {['admin', 'superadmin'].includes(role) && (
           <button className={tab === 'users' ? 'btn' : 'btn-outline'} onClick={() => setTab('users')}>👥 用户管理（新建/分配角色）</button>
         )}
       </div>
@@ -72,6 +77,20 @@ export default function AdminDashboard() {
         <div className="hero-sub">班级/班组风险分布 · 高频错误排行 · 整改状态 · 培训前后对比</div>
       </div>
       <div className="toolbar">
+        {isSuper && (
+          <>
+            <label className="muted">学校：</label>
+            <select
+              className="select"
+              style={{ maxWidth: 180 }}
+              value={school}
+              onChange={(e) => { const v = e.target.value; setSchool(v); load(orgId, v) }}
+            >
+              <option value="">全部学校</option>
+              {schools.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </>
+        )}
         <label className="muted">组织/班级：</label>
         <select className="select" style={{ maxWidth: 220 }} value={orgId} onChange={(e) => setOrgId(e.target.value)}>
           <option value="default_org">全部（默认）</option>
@@ -83,6 +102,11 @@ export default function AdminDashboard() {
         <button className="btn-outline" onClick={genReport} disabled={generating}>
           {generating ? <><span className="spinner" /> 生成中…</> : '📑 生成组织报告'}
         </button>
+      </div>
+      <div className="muted" style={{ fontSize: 12, marginBottom: 10 }}>
+        {isSuper
+          ? `当前视角：${school || '全部学校'} · 可切换学校查看各校组织风险画像`
+          : `当前视角：${mySchool || '未分配学校'} · 仅展示本校数据`}
       </div>
       {error && <div className="alert alert-error">{error}</div>}
 

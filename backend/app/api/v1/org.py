@@ -17,18 +17,30 @@ from app.utils.response import fail, ok
 router = APIRouter(prefix="/org", tags=["组织画像"])
 
 
-def _resolve_members(db: Session, org_id: str) -> list[User]:
-    """解析组织成员：精确匹配 department；若匹配到成员中无学员（仅本人/空），回退到全部非管理员用户。"""
+def _visible_school(actor: User, school: str = "") -> str:
+    """返回本次查询限定的学校：superadmin 可用 school 参数，否则只能用自己学校。"""
+    if actor.role == "superadmin":
+        return school  # 空字符串表示全部学校
+    return actor.school or ""
+
+
+def _resolve_members(db: Session, org_id: str, school: str = "") -> list[User]:
+    """解析组织成员：先按学校隔离，再按 department 匹配；supadmin school 为空则跨校。"""
+    q = db.query(User)
+    if school:
+        q = q.filter(User.school == school)
+    # 排除管理员账号（管理员不属于任何教学组织）
+    q = q.filter(User.role.notin_(("admin", "superadmin")))
     if org_id and org_id != "default_org":
-        members = db.query(User).filter(User.department == org_id).all()
-        if members and any(m.role == "student" for m in members):
-            return members
-    # 兜底：所有非管理员用户（便于演示，不空数据）
-    return db.query(User).filter(User.role != "admin").all()
+        scoped = q.filter(User.department == org_id).all()
+        if scoped and any(m.role == "student" for m in scoped):
+            return scoped
+    # 兜底：该校（或全部）非管理员用户
+    return q.all()
 
 
-def _build_org_profile(db: Session, org_id: str, org_name: str) -> OrgProfile:
-    members = _resolve_members(db, org_id)
+def _build_org_profile(db: Session, org_id: str, org_name: str, school: str = "") -> OrgProfile:
+    members = _resolve_members(db, org_id, school)
     member_ids = [m.id for m in members]
 
     records = (
@@ -98,47 +110,60 @@ def _avg_risk(records: list, mode: str = "all") -> float:
 @router.get("/dashboard")
 def org_dashboard(
     org_id: str = "",
+    school: str = "",
     client_type: str = Depends(get_client_type),
-    user: User = Depends(require_roles("teacher", "safety", "admin")),
+    user: User = Depends(require_roles("teacher", "safety", "admin", "superadmin")),
     db: Session = Depends(get_db),
 ):
+    visible_school = _visible_school(user, school)
     if not org_id:
         org_id = user.department or "default_org"
-    org = _build_org_profile(db, org_id, org_id)
+    org = _build_org_profile(db, org_id, org_id, visible_school)
     data = org.to_dict(brief=(client_type == "mobile"))
-    # 列出可用的组织（部门）供前端切换
-    departments = (
-        db.query(User.department)
-        .filter(User.department != "", User.role != "admin")
-        .distinct()
-        .all()
+    # 列出可用的组织（部门）供前端切换：按学校隔离
+    dq = db.query(User.department).filter(
+        User.department != "", User.role.notin_(("admin", "superadmin"))
     )
+    if visible_school:
+        dq = dq.filter(User.school == visible_school)
+    departments = dq.distinct().all()
     data["available_orgs"] = [d[0] for d in departments]
+    data["visible_school"] = visible_school
+    # superadmin 可见的学校列表（供跨校切换）
+    if user.role == "superadmin":
+        all_schools = db.query(User.school).filter(
+            User.school != "", User.role.notin_(("admin", "superadmin"))
+        ).distinct().all()
+        data["available_schools"] = [s[0] for s in all_schools]
     return ok(data)
 
 
 @router.get("/members")
 def org_members(
     org_id: str = "",
-    user: User = Depends(require_roles("teacher", "safety", "admin")),
+    school: str = "",
+    user: User = Depends(require_roles("teacher", "safety", "admin", "superadmin")),
     db: Session = Depends(get_db),
 ):
+    visible_school = _visible_school(user, school)
     if not org_id:
         org_id = user.department or "default_org"
-    members = _resolve_members(db, org_id)
+    members = _resolve_members(db, org_id, visible_school)
     return ok([m.to_dict() for m in members])
 
 
 @router.get("/students-overview")
 def students_overview(
     org_id: str = "",
-    user: User = Depends(require_roles("teacher", "admin")),
+    school: str = "",
+    user: User = Depends(require_roles("teacher", "admin", "superadmin")),
     db: Session = Depends(get_db),
 ):
-    """学员风险概览（教师/管理员）：每位学生的推演风险统计 + 待办作业数，按高危降序。"""
+    """学员风险概览（教师/管理员/超管）：按学校隔离，每位学生的推演风险统计。"""
+    visible_school = _visible_school(user, school)
     if not org_id:
         org_id = user.department or "default_org"
-    members = _resolve_members(db, org_id)
+    members = _resolve_members(db, org_id, visible_school)
     students = [m for m in members if m.role == "student"]
 
     rows = []
@@ -186,16 +211,18 @@ def students_overview(
 @router.get("/operation-records")
 def operation_records(
     org_id: str = Query("", description="组织/班级，默认取当前教师部门"),
+    school: str = Query("", description="学校筛选，仅 superadmin 可跨校"),
     user_id: int = Query(0, description="按学员筛选，0 表示全部"),
     level: str = Query("", description="按风险等级过滤：high/medium/low"),
     limit: int = Query(50, ge=1, le=200),
-    user: User = Depends(require_roles("teacher", "admin")),
+    user: User = Depends(require_roles("teacher", "admin", "superadmin")),
     db: Session = Depends(get_db),
 ):
-    """推演批改（教师/管理员）：列出本组织学员的推演/自查记录，供审阅与反馈。"""
+    """推演批改（教师/管理员/超管）：按学校隔离，列出学员推演记录。"""
+    visible_school = _visible_school(user, school)
     if not org_id:
         org_id = user.department or "default_org"
-    members = _resolve_members(db, org_id)
+    members = _resolve_members(db, org_id, visible_school)
     student_ids = [m.id for m in members if m.role == "student"]
     user_map = {m.id: m for m in members}
 

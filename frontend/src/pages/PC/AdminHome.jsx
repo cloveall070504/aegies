@@ -3,11 +3,12 @@ import { useNavigate } from 'react-router-dom'
 import { getSystemInfo } from '../../api'
 import useAuthStore from '../../store/authStore'
 
-const ROLE_LABEL = { admin: '管理员', teacher: '教师', student: '学生' }
+const ROLE_LABEL = { superadmin: '超级管理员', admin: '管理员', teacher: '教师', student: '学生' }
 
 export default function AdminHome() {
   const { user } = useAuthStore()
   const navigate = useNavigate()
+  const isSuper = user?.role === 'superadmin'
   const [info, setInfo] = useState(null)
   const [error, setError] = useState('')
 
@@ -32,10 +33,10 @@ export default function AdminHome() {
           border: '1px solid #f59e0b55',
         }}
       >
-        <span style={{ fontSize: 12, fontWeight: 800, color: '#fff', background: '#f59e0b', borderRadius: 999, padding: '5px 12px', whiteSpace: 'nowrap' }}>
-          管理员视图
+        <span style={{ fontSize: 12, fontWeight: 800, color: '#fff', background: isSuper ? '#a855f7' : '#f59e0b', borderRadius: 999, padding: '5px 12px', whiteSpace: 'nowrap' }}>
+          {isSuper ? '超级管理员视图' : '管理员视图'}
         </span>
-        <span className="muted" style={{ fontSize: 13 }}>👨‍💼 {user?.display_name || user?.username}，系统运行状况与资源配置总览</span>
+        <span className="muted" style={{ fontSize: 13 }}>{isSuper ? '👑' : '👨‍💼'} {user?.display_name || user?.username} · {isSuper ? '全部学校' : (user?.school || '未分配学校')} · 系统运行状况与资源配置总览</span>
       </div>
 
       <div className="stat-row" style={{ marginBottom: 16 }}>
@@ -70,7 +71,9 @@ export default function AdminHome() {
               </div>
             ))
           )}
-          <button className="btn-outline" style={{ width: '100%', marginTop: 12 }} onClick={() => navigate('/users')}>前往用户管理 →</button>
+          <button className="btn-outline" style={{ width: '100%', marginTop: 12 }} onClick={() => navigate(isSuper ? '/admin/admins' : '/admin/users')}>
+            {isSuper ? '前往管理员管理 →' : '前往用户管理 →'}
+          </button>
         </div>
 
         <div className="card">
@@ -92,6 +95,7 @@ export default function AdminHome() {
             <button className="btn" onClick={() => navigate('/admin/org')}>📊 组织风险画像</button>
             <button className="btn" onClick={() => navigate('/admin/settings')}>⚙️ 系统设置</button>
             <button className="btn" onClick={() => navigate('/admin/users')}>👥 用户管理</button>
+            {isSuper && <button className="btn" onClick={() => navigate('/admin/admins')}>👑 管理员管理</button>}
             <button className="btn" onClick={() => navigate('/admin/system')}>📡 系统信息</button>
           </div>
         </div>

@@ -19,9 +19,9 @@ export default function Login() {
     setError('')
     try {
       const data = await login(u, p)
-      // 管理员账号不在此登录，引导走独立后台入口
-      if (data.user?.role === 'admin') {
-        setError('管理员请通过「管理员后台」独立入口登录。')
+      // 后台账号不在此登录，引导走独立后台入口
+      if (['admin', 'superadmin'].includes(data.user?.role)) {
+        setError('管理员 / 超级管理员请通过「后台管理系统」独立入口登录。')
         return
       }
       setAuth(data.token, data.user)
@@ -96,9 +96,9 @@ export default function Login() {
             <button className="btn" disabled={loading} onClick={onSubmit} style={{ width: '100%' }}>{loading ? <><span className="spinner" /> 登录中…</> : '登 录'}</button>
           </form>
           <div className="divider" style={{ margin: '22px 0 16px' }} />
-          <div className="muted" style={{ fontSize: 12, marginBottom: 10 }}>一键切换体验（学生 / 教师角色，管理员请走独立后台入口）</div>
+          <div className="muted" style={{ fontSize: 12, marginBottom: 10 }}>一键切换体验（学生 / 教师角色，管理员与超级管理员请走独立后台入口）</div>
           <div className="login-quick">
-            <button className="btn-outline chip-btn" onClick={() => navigate('/admin/login')}>🛡️ 管理员后台</button>
+            <button className="btn-outline chip-btn" onClick={() => navigate('/admin/login')}>🛡️ 后台管理系统</button>
             <button className="btn-outline chip-btn" onClick={() => quickLogin('teacher', '123456')}>🧑‍🏫 实验教师</button>
             <button className="btn-outline chip-btn" onClick={() => quickLogin('student', '123456')}>🎓 学生</button>
           </div>

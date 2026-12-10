@@ -50,14 +50,17 @@ function Protected({ children }) {
   return <ErrorBoundary>{children}</ErrorBoundary>
 }
 
-/** 角色守卫：仅允许指定角色访问（如 admin/teacher） */
+const ROLE_LABEL = { superadmin: '超级管理员', admin: '管理员', teacher: '教师', student: '学生' }
+
+/** 角色守卫：superadmin 自动继承 admin 权限（与后端 require_roles 行为一致） */
 function RoleGuard({ children, roles }) {
   const { token, user } = useAuthStore()
   const location = useLocation()
   if (!token) return <Navigate to="/login" replace state={{ from: location }} />
-  if (user && !roles.includes(user.role)) {
-    const roleLabel = { admin: '管理员', teacher: '教师', student: '学生' }[user.role] || user.role
-    const needLabel = roles.map((r) => ({ admin: '管理员', teacher: '教师', student: '学生' }[r] || r)).join(' / ')
+  const allowed = roles.includes('admin') ? [...roles, 'superadmin'] : roles
+  if (user && !allowed.includes(user.role)) {
+    const roleLabel = ROLE_LABEL[user.role] || user.role
+    const needLabel = allowed.map((r) => ROLE_LABEL[r] || r).join(' / ')
     return (
       <PCLayout>
         <div className="card" style={{ maxWidth: 520, margin: '40px auto', textAlign: 'center', padding: 32 }}>
@@ -75,8 +78,8 @@ function RoleGuard({ children, roles }) {
 export default function App() {
   const { theme } = useThemeStore()
   const { user } = useAuthStore()
-  // 学生走数字人主页（单页体验），管理员直进后台管理系统，教师走工作台
-  const home = user?.role === 'student' ? '/nexus' : user?.role === 'admin' ? '/admin' : '/dashboard'
+  // 学生走数字人主页（单页体验），管理员/超级管理员直进后台，教师走工作台
+  const home = user?.role === 'student' ? '/nexus' : ['admin', 'superadmin'].includes(user?.role) ? '/admin' : '/dashboard'
   const location = useLocation()
 
   useEffect(() => {
@@ -145,6 +148,7 @@ export default function App() {
         <Route index element={<AdminHome />} />
         <Route path="org" element={<AdminDashboard />} />
         <Route path="users" element={<UsersPage />} />
+        <Route path="admins" element={<RoleGuard roles={['superadmin']}><UsersPage manageAdmins /></RoleGuard>} />
         <Route path="settings" element={<SystemSettings />} />
         <Route path="system" element={<SystemInfo />} />
       </Route>

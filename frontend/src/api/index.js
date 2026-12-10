@@ -53,9 +53,10 @@ export const downloadReport = async (reportId) => {
 export const getOnlineReport = (reportType, sceneCode) =>
   client.get(`/report/online/${reportType}`, { params: sceneCode ? { scene_code: sceneCode } : {} })
 
-export const getOrgDashboard = (orgId) => client.get('/org/dashboard', { params: { org_id: orgId || 'default_org' } })
-export const getOrgMembers = (orgId) => client.get('/org/members', { params: { org_id: orgId || '' } })
-export const getStudentsOverview = (orgId) => client.get('/org/students-overview', { params: { org_id: orgId || '' } })
+// 组织画像：school 仅 superadmin 可跨校；admin 传了也会被后端强制锁回本校
+export const getOrgDashboard = (orgId, school) => client.get('/org/dashboard', { params: { org_id: orgId || 'default_org', school: school || '' } })
+export const getOrgMembers = (orgId, school) => client.get('/org/members', { params: { org_id: orgId || '', school: school || '' } })
+export const getStudentsOverview = (orgId, school) => client.get('/org/students-overview', { params: { org_id: orgId || '', school: school || '' } })
 export const listOperationRecords = (params) => client.get('/org/operation-records', { params: params || {} })
 
 // 系统管理（仅 admin）

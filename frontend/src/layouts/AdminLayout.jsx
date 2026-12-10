@@ -16,24 +16,33 @@ const MENU = [
   { to: '/admin/system', label: '系统信息', icon: '📡' },
 ]
 
+// 超级管理员：额外多一个管理员账号管理入口
+const SUPER_MENU = [
+  ...MENU.slice(0, 3),
+  { to: '/admin/admins', label: '管理员管理', icon: '👑' },
+  ...MENU.slice(3),
+]
+
 export default function AdminLayout() {
   const { user, logout } = useAuthStore()
   const navigate = useNavigate()
+  const isSuper = user?.role === 'superadmin'
+  const menu = isSuper ? SUPER_MENU : MENU
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh' }}>
       {/* 后台专属侧边栏 */}
       <aside className="admin-sidebar" aria-label="后台导航">
         <div className="admin-sidebar__head">
-          <span className="admin-sidebar__logo">🛡️</span>
+          <span className="admin-sidebar__logo">{isSuper ? '👑' : '🛡️'}</span>
           <div>
-            <div className="admin-sidebar__title">ChemGuard 后台</div>
-            <div className="admin-sidebar__sub">系统治理中心</div>
+            <div className="admin-sidebar__title">{isSuper ? 'ChemGuard 超级后台' : 'ChemGuard 后台'}</div>
+            <div className="admin-sidebar__sub">{isSuper ? '跨校治理中心 · 全局视角' : '系统治理中心'}</div>
           </div>
         </div>
 
         <nav className="admin-sidebar__nav">
-          {MENU.map((m) => (
+          {menu.map((m) => (
             <NavLink
               key={m.to}
               to={m.to}
@@ -51,7 +60,9 @@ export default function AdminLayout() {
             <span className="avatar">{user?.display_name?.[0] || user?.username?.[0] || 'A'}</span>
             <div style={{ minWidth: 0 }}>
               <div className="admin-sidebar__name">{user?.display_name || user?.username}</div>
-              <div className="admin-sidebar__role">管理员</div>
+              <div className="admin-sidebar__role">
+                {isSuper ? '超级管理员 · 全部学校' : `管理员 · ${user?.school || '未分配学校'}`}
+              </div>
             </div>
           </div>
           <button

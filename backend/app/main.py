@@ -26,10 +26,16 @@ from app.api.v1.scene_system import _seed_scenes
 from app.api.v1.companion import _start_cleanup_task
 
 # 默认账号（首次启动写入，幂等）
+# 字段：(用户名, 密码, 角色, 学校, 部门, 显示名)
+# 学校隔离：superadmin 的 school 为空表示「全部学校」；admin/teacher/student 归属具体学校
 DEFAULT_ACCOUNTS = [
-    ("admin", "admin123", "admin", "教务处", "系统管理员"),
-    ("student", "123456", "student", "化工实验1班", "演示学生"),
-    ("teacher", "123456", "teacher", "化学实验中心", "实验教师"),
+    ("superadmin", "123456", "superadmin", "", "总部", "超级管理员"),
+    ("admin", "admin123", "admin", "第一中学", "教务处", "一中管理员"),
+    ("admin2", "123456", "admin", "第二中学", "教务处", "二中管理员"),
+    ("student", "123456", "student", "第一中学", "化工实验1班", "演示学生"),
+    ("teacher", "123456", "teacher", "第一中学", "化学实验中心", "实验教师"),
+    ("student2", "123456", "student", "第二中学", "化工实验2班", "二中学生"),
+    ("teacher2", "123456", "teacher", "第二中学", "化学实验中心", "二中教师"),
 ]
 
 
@@ -47,10 +53,10 @@ async def lifespan(app: FastAPI):
         RAGService(db).seed_risk_points()
         _seed_scenes(db)
         # 默认账号
-        for username, pwd, role, dept, display in DEFAULT_ACCOUNTS:
+        for username, pwd, role, school, dept, display in DEFAULT_ACCOUNTS:
             if not db.query(User).filter(User.username == username).first():
                 db.add(User(username=username, password_hash=hash_password(pwd),
-                            role=role, department=dept, display_name=display))
+                            role=role, school=school, department=dept, display_name=display))
         db.commit()
     finally:
         db.close()

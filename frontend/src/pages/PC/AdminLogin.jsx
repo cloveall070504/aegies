@@ -4,10 +4,10 @@ import { login } from '../../api/auth'
 import useAuthStore from '../../store/authStore'
 
 /**
- * 后台管理系统 · 独立登录页（仅管理员）。
+ * 后台管理系统 · 独立登录页（管理员 / 超级管理员）。
  *
- * 与普通登录页 /login 分开：管理员从专属入口登录，登录后校验角色，
- * 非 admin 一律拒绝，避免学生/教师误入后台。
+ * 与普通登录页 /login 分开：后台账号从专属入口登录，登录后校验角色，
+ * 学生/教师一律拒绝，避免误入后台。
  */
 export default function AdminLogin() {
   const [username, setUsername] = useState('')
@@ -17,17 +17,19 @@ export default function AdminLogin() {
   const { setAuth } = useAuthStore()
   const navigate = useNavigate()
 
-  const submit = async (e) => {
-    e.preventDefault()
-    if (!username.trim() || !password) {
+  const submit = async (e, u, p) => {
+    e?.preventDefault()
+    const account = u ?? username
+    const pwd = p ?? password
+    if (!account.trim() || !pwd) {
       setError('请输入用户名和密码')
       return
     }
     setLoading(true)
     setError('')
     try {
-      const data = await login(username.trim(), password)
-      if (data.user?.role !== 'admin') {
+      const data = await login(account.trim(), pwd)
+      if (!['admin', 'superadmin'].includes(data.user?.role)) {
         setError('该账号不是管理员，无法进入后台管理系统。')
         return
       }
@@ -47,16 +49,16 @@ export default function AdminLogin() {
           <span className="admin-login__logo">🛡️</span>
           <div>
             <h1 className="admin-login__name">ChemGuard 后台</h1>
-            <div className="admin-login__sub">系统治理中心 · 仅限管理员</div>
+            <div className="admin-login__sub">系统治理中心 · 管理员 / 超级管理员</div>
           </div>
         </div>
 
         <form onSubmit={submit} className="admin-login__form">
           <div>
-            <label className="admin-login__label">管理员账号</label>
+            <label className="admin-login__label">后台账号</label>
             <input
               className="admin-login__input"
-              placeholder="请输入管理员账号"
+              placeholder="管理员 / 超级管理员账号"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               autoFocus
@@ -77,6 +79,12 @@ export default function AdminLogin() {
             {loading ? '登录中…' : '进入后台'}
           </button>
         </form>
+
+        <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
+          <button className="btn-outline chip-btn" style={{ flex: 1 }} onClick={(e) => submit(e, 'superadmin', '123456')}>👑 超级管理员</button>
+          <button className="btn-outline chip-btn" style={{ flex: 1 }} onClick={(e) => submit(e, 'admin', 'admin123')}>🛡️ 一中管理员</button>
+          <button className="btn-outline chip-btn" style={{ flex: 1 }} onClick={(e) => submit(e, 'admin2', '123456')}>🏫 二中管理员</button>
+        </div>
 
         <div className="admin-login__foot">
           <Link to="/login">← 返回学生/教师登录</Link>

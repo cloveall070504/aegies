@@ -9,6 +9,7 @@ import { useLocation } from 'react-router-dom'
 import { useSceneName } from '../hooks/useSceneType'
 
 const ROLE_META = {
+  superadmin: { label: '超级管理员', color: '#a855f7', bg: 'rgba(168,85,247,0.16)', home: '超级治理中心' },
   admin: { label: '管理员', color: '#f59e0b', bg: 'rgba(245,158,11,0.16)', home: '系统管理总览' },
   teacher: { label: '实验教师', color: '#3b82f6', bg: 'rgba(59,130,246,0.16)', home: '教学工作台' },
   student: { label: '学生', color: '#10b981', bg: 'rgba(16,185,129,0.16)', home: '我的学习主页' },
@@ -48,6 +49,13 @@ const MENU_ADMIN = [
   { to: '/training-report', label: '培训报告', icon: '📑' },
 ]
 
+// 超级管理员：在管理员菜单基础上多一个「管理员管理」入口
+const MENU_SUPERADMIN = [
+  ...MENU_ADMIN.slice(0, 2),
+  { to: '/admin/admins', label: '管理员管理', icon: '👑' },
+  ...MENU_ADMIN.slice(2),
+]
+
 export default function PCLayout({ children }) {
   const { user, logout } = useAuthStore()
   const navigate = useNavigate()
@@ -62,8 +70,9 @@ export default function PCLayout({ children }) {
     return () => clearInterval(t)
   }, [])
 
-  const menu = role === 'teacher' ? MENU_TEACHER : role === 'admin' ? MENU_ADMIN : MENU_STUDENT
-  const sectionLabel = role === 'teacher' ? '👨‍🏫 教学管理者专区' : role === 'admin' ? '🛡️ 系统治理专区' : '🎓 学习者专区'
+  const isSuper = role === 'superadmin'
+  const menu = isSuper ? MENU_SUPERADMIN : role === 'teacher' ? MENU_TEACHER : role === 'admin' ? MENU_ADMIN : MENU_STUDENT
+  const sectionLabel = role === 'teacher' ? '👨‍🏫 教学管理者专区' : isSuper ? '👑 超级管理员 · 跨校治理专区' : role === 'admin' ? '🛡️ 系统治理专区' : '🎓 学习者专区'
 
   const onLogout = () => {
     logout()
@@ -108,7 +117,7 @@ export default function PCLayout({ children }) {
             <div style={{ fontWeight: 700, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {user?.display_name || user?.username}
             </div>
-            <div className="muted" style={{ fontSize: 11 }}>{user?.department || '未分组'}</div>
+            <div className="muted" style={{ fontSize: 11 }}>{user?.school ? `${user.school} · ` : ''}{user?.department || '未分组'}</div>
           </div>
         </div>
 

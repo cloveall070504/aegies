@@ -55,10 +55,17 @@ def get_current_user_optional(
 
 
 def require_roles(*roles: str):
-    """角色权限控制依赖工厂。"""
+    """角色权限控制依赖工厂。
+
+    superadmin 自动继承 admin 的所有后台权限：只要 roles 里含 "admin"，
+    superadmin 即可放行（无需在每个接口显式列出）。
+    """
+    allowed = set(roles)
+    if "admin" in allowed:
+        allowed.add("superadmin")
 
     def checker(user: User = Depends(get_current_user)) -> User:
-        if user.role not in roles:
+        if user.role not in allowed:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="无权限访问")
         return user
 
