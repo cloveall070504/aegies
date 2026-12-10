@@ -34,6 +34,7 @@ const MENU_TEACHER = [
   { to: '/quiz-manage', label: '题库管理', icon: '🧰' },
   { to: '/assignments', label: '作业布置', icon: '📋' },
   { to: '/students', label: '学员管理', icon: '👥' },
+  { to: '/student-accounts', label: '学生账号', icon: '🔑' },
   { to: '/review', label: '推演批改', icon: '🔍' },
   { to: '/training-report', label: '培训报告', icon: '📑' },
   { to: '/sensors', label: '传感器看板', icon: '📡' },

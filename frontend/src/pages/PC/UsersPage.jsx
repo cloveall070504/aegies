@@ -1,5 +1,5 @@
 import UserManagement from '../../components/UserManagement'
 
-export default function UsersPage({ manageAdmins = false }) {
-  return <UserManagement manageAdmins={manageAdmins} />
+export default function UsersPage() {
+  return <UserManagement />
 }

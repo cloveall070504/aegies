@@ -1,4 +1,4 @@
-"""认证接口：登录/注册/当前用户/用户管理（admin）。"""
+"""认证接口：登录/注册/当前用户/用户管理（逐级：超管→管理员→教师→学生）。"""
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -17,33 +17,30 @@ from app.utils.response import fail, ok
 
 router = APIRouter(prefix="/auth", tags=["认证"])
 
-# 允许分配的角色白名单
-ROLE_CHOICES = {"student", "teacher", "admin", "superadmin"}
-# 普通管理员只能分配的角色（不能创建管理员/超管）
-ADMIN_ASSIGNABLE = {"student", "teacher"}
+# 逐级管理链：每一级只能管理下一级的账号（含密码）
+MANAGE_CHAIN = {"superadmin": "admin", "admin": "teacher", "teacher": "student"}
 
 
-def _role_invalid(role: str) -> bool:
-    return role not in ROLE_CHOICES
+def _manageable_role(actor: User) -> str:
+    return MANAGE_CHAIN.get(actor.role, "")
 
 
 def _scope_query(q, actor: User, school: str = ""):
-    """按角色收窄数据范围：superadmin 看全部（可按 school 筛），其他角色只能看本校。"""
+    """只显示自己管辖的下一级角色，并限定学校。"""
+    q = q.filter(User.role == _manageable_role(actor))
     if actor.role == "superadmin":
         if school:
             q = q.filter(User.school == school)
         return q
-    # admin/teacher 只能看自己学校；school 为空的旧账号只能看 school 为空的
     return q.filter(User.school == (actor.school or ""))
 
 
 def _can_manage(actor: User, target: User) -> bool:
-    """判断 actor 能否管理 target 账号。"""
+    """只能管理本校的下一级账号；跨级、跨校一律拒绝。"""
+    if target.role != _manageable_role(actor):
+        return False
     if actor.role == "superadmin":
         return True
-    # admin 只能管理本校的 student/teacher，不能碰 admin/superadmin
-    if target.role in ("admin", "superadmin"):
-        return False
     return target.school == (actor.school or "")
 
 
@@ -84,7 +81,7 @@ def me(user: User = Depends(get_current_user)):
     return ok(user.to_dict())
 
 
-# ===================== 用户管理（仅 admin） =====================
+# ============ 用户管理（超管管管理员 / 管理员管教师 / 教师管学生） ============
 
 @router.get("/users")
 def list_users(
@@ -93,10 +90,10 @@ def list_users(
     school: str = "",
     page: int = 1,
     page_size: int = 20,
-    actor: User = Depends(require_roles("admin", "superadmin")),
+    actor: User = Depends(require_roles("teacher", "admin")),
     db: Session = Depends(get_db),
 ):
-    """用户列表：superadmin 跨校（可按 school 筛）；admin 仅本校。"""
+    """用户列表：只显示自己管辖的下一级角色；superadmin 可跨校筛选。"""
     q = _scope_query(db.query(User), actor, school)
     if role:
         q = q.filter(User.role == role)
@@ -136,27 +133,25 @@ def list_schools(
 @router.post("/users")
 def create_user(
     req: UserCreateRequest,
-    actor: User = Depends(require_roles("admin", "superadmin")),
+    actor: User = Depends(require_roles("teacher", "admin")),
     db: Session = Depends(get_db),
 ):
-    """创建用户：superadmin 可建任意角色/学校；admin 只能建本校 student/teacher。"""
-    if _role_invalid(req.role):
-        return fail("角色非法", code=400)
-    # 角色权限：只有 superadmin 能创建 admin/superadmin
-    if req.role in ("admin", "superadmin") and actor.role != "superadmin":
-        return fail("仅超级管理员可创建管理员账号", code=403)
+    """创建用户：只能创建自己管辖的下一级账号（超管建管理员/管理员建教师/教师建学生）。"""
+    target_role = _manageable_role(actor)
+    if req.role != target_role:
+        return fail(f"只能创建{target_role}账号", code=403)
     if not req.username or not req.password:
         return fail("用户名与密码必填", code=400)
     if len(req.password) < 6:
         return fail("密码至少 6 位", code=400)
     if db.query(User).filter(User.username == req.username).first():
         return fail("用户名已存在", code=409)
-    # 学校归属：admin 强制归自己学校（忽略传入 school），superadmin 用传入值
+    # 学校归属：superadmin 可指定，其他角色强制归本校
     school = req.school if actor.role == "superadmin" else (actor.school or "")
     user = User(
         username=req.username,
         password_hash=hash_password(req.password),
-        role=req.role,
+        role=target_role,
         school=school,
         department=req.department,
         phone=req.phone,
@@ -173,22 +168,17 @@ def create_user(
 def update_user(
     uid: int,
     req: UserUpdateRequest,
-    actor: User = Depends(require_roles("admin", "superadmin")),
+    actor: User = Depends(require_roles("teacher", "admin")),
     db: Session = Depends(get_db),
 ):
-    """更新用户：superadmin 可改任意账号；admin 只能改本校 student/teacher。"""
+    """更新用户：只能改自己管辖的下一级账号，且不允许跨级改角色。"""
     user = db.query(User).filter(User.id == uid).first()
     if not user:
         return fail("用户不存在", code=404)
     if not _can_manage(actor, user):
-        return fail("无权管理该账号（跨校或管理员账号需超级管理员操作）", code=403)
-    if req.role is not None:
-        if _role_invalid(req.role):
-            return fail("角色非法", code=400)
-        # 只有 superadmin 能把账号改成 admin/superadmin
-        if req.role in ("admin", "superadmin") and actor.role != "superadmin":
-            return fail("仅超级管理员可分配管理员角色", code=403)
-        user.role = req.role
+        return fail("无权管理该账号（跨级或跨校）", code=403)
+    if req.role is not None and req.role != user.role:
+        return fail("不能修改账号角色", code=403)
     if req.password is not None:
         if len(req.password) < 6:
             return fail("密码至少 6 位", code=400)
@@ -210,17 +200,17 @@ def update_user(
 @router.delete("/users/{uid}")
 def delete_user(
     uid: int,
-    actor: User = Depends(require_roles("admin", "superadmin")),
+    actor: User = Depends(require_roles("teacher", "admin")),
     db: Session = Depends(get_db),
 ):
-    """删除用户：superadmin 可删任意（含管理员）；admin 只能删本校 student/teacher。"""
+    """删除用户：只能删自己管辖的下一级账号。"""
     if uid == actor.id:
         return fail("不能删除当前登录的自己", code=400)
     user = db.query(User).filter(User.id == uid).first()
     if not user:
         return fail("用户不存在", code=404)
     if not _can_manage(actor, user):
-        return fail("无权删除该账号（跨校或管理员账号需超级管理员操作）", code=403)
+        return fail("无权删除该账号（跨级或跨校）", code=403)
     if user.role == "admin":
         admin_count = db.query(User).filter(User.role == "admin").count()
         if admin_count <= 1:

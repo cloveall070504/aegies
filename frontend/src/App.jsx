@@ -148,7 +148,7 @@ export default function App() {
         <Route index element={<AdminHome />} />
         <Route path="org" element={<AdminDashboard />} />
         <Route path="users" element={<UsersPage />} />
-        <Route path="admins" element={<RoleGuard roles={['superadmin']}><UsersPage manageAdmins /></RoleGuard>} />
+        <Route path="admins" element={<RoleGuard roles={['superadmin']}><UsersPage /></RoleGuard>} />
         <Route path="settings" element={<SystemSettings />} />
         <Route path="system" element={<SystemInfo />} />
       </Route>
@@ -159,6 +159,11 @@ export default function App() {
       <Route
         path="/students"
         element={<RoleGuard roles={['teacher', 'admin']}><PCLayout><StudentManagement /></PCLayout></RoleGuard>}
+      />
+      {/* 教师：学生账号管理（逐级负责制，只有教师能进） */}
+      <Route
+        path="/student-accounts"
+        element={<RoleGuard roles={['teacher']}><PCLayout><UsersPage /></PCLayout></RoleGuard>}
       />
       {/* PC：教师内容创作台（可视化编辑场景/题库） */}
       <Route

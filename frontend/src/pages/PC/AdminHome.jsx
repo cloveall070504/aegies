@@ -72,7 +72,7 @@ export default function AdminHome() {
             ))
           )}
           <button className="btn-outline" style={{ width: '100%', marginTop: 12 }} onClick={() => navigate(isSuper ? '/admin/admins' : '/admin/users')}>
-            {isSuper ? '前往管理员管理 →' : '前往用户管理 →'}
+            {isSuper ? '前往管理员账号 →' : '前往教师账号 →'}
           </button>
         </div>
 
@@ -94,8 +94,8 @@ export default function AdminHome() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10 }}>
             <button className="btn" onClick={() => navigate('/admin/org')}>📊 组织风险画像</button>
             <button className="btn" onClick={() => navigate('/admin/settings')}>⚙️ 系统设置</button>
-            <button className="btn" onClick={() => navigate('/admin/users')}>👥 用户管理</button>
-            {isSuper && <button className="btn" onClick={() => navigate('/admin/admins')}>👑 管理员管理</button>}
+            {!isSuper && <button className="btn" onClick={() => navigate('/admin/users')}>👥 教师账号</button>}
+            {isSuper && <button className="btn" onClick={() => navigate('/admin/admins')}>👑 管理员账号</button>}
             <button className="btn" onClick={() => navigate('/admin/system')}>📡 系统信息</button>
           </div>
         </div>

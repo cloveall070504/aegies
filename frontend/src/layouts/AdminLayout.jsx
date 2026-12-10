@@ -11,15 +11,15 @@ import useAuthStore from '../store/authStore'
 const MENU = [
   { to: '/admin', label: '系统总览', icon: '🏠', end: true },
   { to: '/admin/org', label: '组织风险画像', icon: '📊' },
-  { to: '/admin/users', label: '用户管理', icon: '👥' },
+  { to: '/admin/users', label: '教师账号', icon: '👥' },
   { to: '/admin/settings', label: '系统设置', icon: '⚙️' },
   { to: '/admin/system', label: '系统信息', icon: '📡' },
 ]
 
-// 超级管理员：额外多一个管理员账号管理入口
+// 超级管理员只管管理员账号，不重复显示教师账号入口
 const SUPER_MENU = [
-  ...MENU.slice(0, 3),
-  { to: '/admin/admins', label: '管理员管理', icon: '👑' },
+  ...MENU.slice(0, 2),
+  { to: '/admin/admins', label: '管理员账号', icon: '👑' },
   ...MENU.slice(3),
 ]
 

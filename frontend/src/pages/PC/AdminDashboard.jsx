@@ -64,7 +64,9 @@ export default function AdminDashboard() {
       <div style={{ display: 'flex', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
         <button className={tab === 'org' ? 'btn' : 'btn-outline'} onClick={() => setTab('org')}>📊 组织风险画像</button>
         {['admin', 'superadmin'].includes(role) && (
-          <button className={tab === 'users' ? 'btn' : 'btn-outline'} onClick={() => setTab('users')}>👥 用户管理（新建/分配角色）</button>
+          <button className={tab === 'users' ? 'btn' : 'btn-outline'} onClick={() => setTab('users')}>
+            {isSuper ? '👑 管理员账号管理（新建/改密）' : '👥 教师账号管理（新建/改密）'}
+          </button>
         )}
       </div>
 
