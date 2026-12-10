@@ -12,7 +12,6 @@ const MENU = [
   { to: '/admin', label: '系统总览', icon: '🏠', end: true },
   { to: '/admin/org', label: '组织风险画像', icon: '📊' },
   { to: '/admin/users', label: '教师账号', icon: '👥' },
-  { to: '/admin/settings', label: '系统设置', icon: '⚙️' },
   { to: '/admin/system', label: '系统信息', icon: '📡' },
 ]
 

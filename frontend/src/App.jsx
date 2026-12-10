@@ -24,7 +24,6 @@ import ArSimulator from './pages/Mobile/ArSimulator'
 import MobileLogin from './pages/Mobile/MobileLogin'
 import TeacherWorkbench from './pages/PC/TeacherWorkbench'
 import StudentManagement from './pages/PC/StudentManagement'
-import SystemSettings from './pages/PC/SystemSettings'
 import CaseManagement from './pages/PC/CaseManagement'
 import QuizManagement from './pages/PC/QuizManagement'
 import RiskPointManagement from './pages/PC/RiskPointManagement'
@@ -149,7 +148,6 @@ export default function App() {
         <Route path="org" element={<AdminDashboard />} />
         <Route path="users" element={<UsersPage />} />
         <Route path="admins" element={<RoleGuard roles={['superadmin']}><UsersPage /></RoleGuard>} />
-        <Route path="settings" element={<SystemSettings />} />
         <Route path="system" element={<SystemInfo />} />
       </Route>
       <Route

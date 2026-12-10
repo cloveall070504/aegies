@@ -93,7 +93,6 @@ export default function AdminHome() {
           <h3 className="section-title"><span className="dot" />管理快捷入口</h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10 }}>
             <button className="btn" onClick={() => navigate('/admin/org')}>📊 组织风险画像</button>
-            <button className="btn" onClick={() => navigate('/admin/settings')}>⚙️ 系统设置</button>
             {!isSuper && <button className="btn" onClick={() => navigate('/admin/users')}>👥 教师账号</button>}
             {isSuper && <button className="btn" onClick={() => navigate('/admin/admins')}>👑 管理员账号</button>}
             <button className="btn" onClick={() => navigate('/admin/system')}>📡 系统信息</button>
