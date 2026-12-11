@@ -1,4 +1,5 @@
 import client from './client'
+import useAuthStore from '../store/authStore'
 
 // 主题内部键 → 面向学生中文标签（与后端 TOPIC_LABELS 保持一致，避免把 dilution/heating_tube 暴露给学生）
 export const TOPIC_LABELS = {
@@ -107,6 +108,60 @@ export function visionCheck(imageBase64, { question = '' } = {}) {
   return client.post('/vision/check', { image: imageBase64, question }, { timeout: 90000 })
 }
 
+/**
+ * 流式版视觉识别（SSE）：画面描述逐字吐出，最后给一次风险结论。
+ *
+ * 事件类型：start / delta / result / done / error
+ *   onDelta(text, full)   —— 每收到一段画面描述
+ *   onResult(payload)     —— 规则引擎判定结果（与 visionCheck 返回结构一致）
+ * 返回 result（未收到则给降级对象）。
+ */
+export async function visionCheckStream(imageBase64, { onDelta, onResult, question = '' } = {}) {
+  const token = useAuthStore.getState().token || ''
+  const resp = await fetch('/api/v1/vision/check/stream', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+      'X-Client-Type': 'pc',
+    },
+    body: JSON.stringify({ image: imageBase64, question }),
+  })
+  if (!resp.ok || !resp.body) {
+    let msg = '流式识别失败'
+    try { const b = await resp.json(); msg = b.message || msg } catch (_) {}
+    throw new Error(msg)
+  }
+  const reader = resp.body.getReader()
+  const decoder = new TextDecoder('utf-8')
+  let buf = ''
+  let full = ''
+  let result = null
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    buf += decoder.decode(value, { stream: true })
+    const parts = buf.split('\n\n')
+    buf = parts.pop() // 末尾可能不完整，留给下次
+    for (const part of parts) {
+      const line = part.trim()
+      if (!line.startsWith('data:')) continue
+      let obj
+      try { obj = JSON.parse(line.slice(5).trim()) } catch (_) { continue }
+      if (obj.type === 'delta') {
+        full += obj.text
+        if (onDelta) onDelta(obj.text, full)
+      } else if (obj.type === 'result') {
+        result = obj.payload
+        if (onResult) onResult(result)
+      } else if (obj.type === 'error') {
+        throw new Error(obj.message || '识别失败')
+      }
+    }
+  }
+  return result || { available: false, must_warn: false, tip: '未收到识别结果。', frame_description: full }
+}
+
 export default {
   coachSocratic,
   coachHints,
@@ -124,4 +179,5 @@ export default {
   coachVisionCheck,
   coachVisionAsk,
   visionCheck,
+  visionCheckStream,
 }

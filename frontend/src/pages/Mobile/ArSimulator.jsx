@@ -1,7 +1,7 @@
 import { useRef, useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import useAuthStore from '../../store/authStore'
-import { visionCheck } from '../../api/coach'
+import { visionCheckStream } from '../../api/coach'
 import { notifyHighRisk } from '../../utils/companionEvents'
 import '../../styles/mobile-ar.css'
 
@@ -22,6 +22,7 @@ export default function ArSimulator() {
   const [cameraOn, setCameraOn] = useState(false)
   const [snapshot, setSnapshot] = useState('')
   const [result, setResult] = useState(null)
+  const [streamDesc, setStreamDesc] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [facing, setFacing] = useState('environment')
@@ -76,6 +77,7 @@ export default function ArSimulator() {
     c.getContext('2d').drawImage(v, 0, 0, c.width, c.height)
     setSnapshot(c.toDataURL('image/jpeg', 0.85))
     setResult(null)
+    setStreamDesc('')
     setError('已捕获画面，点「AR 识别」叠加安全结论。')
   }
 
@@ -86,8 +88,13 @@ export default function ArSimulator() {
     }
     setLoading(true)
     setError('')
+    setResult(null)
+    setStreamDesc('')
     try {
-      const res = await visionCheck(snapshot)
+      // 流式识别：画面描述逐字出现，最后给规则引擎判定结果
+      const res = await visionCheckStream(snapshot, {
+        onDelta: (_chunk, full) => setStreamDesc(full),
+      })
       setResult(res)
       if (res && res.available === false && res.tip) {
         setError(res.tip)
@@ -113,6 +120,7 @@ export default function ArSimulator() {
   const retake = () => {
     setSnapshot('')
     setResult(null)
+    setStreamDesc('')
     setError('')
   }
 
@@ -180,11 +188,17 @@ export default function ArSimulator() {
       {/* 错误 / 提示 */}
       {error && <div className="mar-error">{error}</div>}
 
-      {/* AI 看到的画面 */}
-      {result && result.frame_description && (
+      {/* AI 看到的画面（流式：描述逐字出现，识别中带闪烁光标） */}
+      {(streamDesc || (result && result.frame_description)) && (
         <div className="mar-desc">
-          <div className="mar-desc__label">AI 看到的画面</div>
-          <div className="mar-desc__text">{result.frame_description}</div>
+          <div className="mar-desc__label">
+            AI 看到的画面
+            {loading && <span className="mar-desc__busy">识别中…</span>}
+          </div>
+          <div className="mar-desc__text">
+            {streamDesc || result.frame_description}
+            {loading && <span className="mar-cursor">▌</span>}
+          </div>
         </div>
       )}
 

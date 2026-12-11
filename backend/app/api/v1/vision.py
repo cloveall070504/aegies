@@ -9,10 +9,12 @@
 - 诚实降级：VL 调用失败时返回 available=False + 提示，不假装能看。
 """
 import base64
+import json as _json
 import re
 
 import httpx
 from fastapi import APIRouter, Depends
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -81,6 +83,54 @@ def _call_vl(image_b64: str, prompt: str) -> str | None:
         return None
 
 
+async def _call_vl_stream(image_b64: str, prompt: str):
+    """流式调用千问 VL：逐个 yield 文字片段；失败则静默结束（由调用方降级）。"""
+    if not settings.OPENAI_API_KEY:
+        return
+    if not image_b64.startswith("data:"):
+        image_b64 = f"data:image/jpeg;base64,{image_b64}"
+    payload = {
+        "model": VL_MODEL,
+        "messages": [{
+            "role": "user",
+            "content": [
+                {"type": "image_url", "image_url": {"url": image_b64}},
+                {"type": "text", "text": prompt},
+            ],
+        }],
+        "max_tokens": 200,
+        "temperature": 0.3,
+        "stream": True,
+    }
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(connect=10.0, read=60.0, write=10.0, pool=10.0)) as client:
+            async with client.stream(
+                "POST",
+                f"{settings.OPENAI_API_BASE}/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {settings.OPENAI_API_KEY}",
+                    "Content-Type": "application/json",
+                },
+                json=payload,
+            ) as resp:
+                resp.raise_for_status()
+                async for line in resp.aiter_lines():
+                    if not line.startswith("data:"):
+                        continue
+                    data = line[5:].strip()
+                    if data == "[DONE]":
+                        break
+                    try:
+                        obj = _json.loads(data)
+                    except Exception:
+                        continue
+                    delta = obj.get("choices", [{}])[0].get("delta", {}).get("content", "")
+                    if delta:
+                        yield delta
+    except Exception:
+        return
+
+
 @router.post("/describe")
 async def vision_describe(payload: ImageReq, user: User = Depends(get_current_user)):
     """摄像头截图 → 行为描述文本（供 vision-check 复用）。
@@ -121,3 +171,45 @@ async def vision_check(payload: ImageReq, user: User = Depends(get_current_user)
     out["correction"] = result.get("correction", "")
     out["available"] = True
     return ok(out)
+
+
+@router.post("/check/stream")
+async def vision_check_stream(payload: ImageReq, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """图片 → VL 流式描述 → 规则引擎判定（SSE）。
+
+    事件：start / delta（逐字画面描述）/ result（风险结论）/ done / error。
+    演示体验：AI 识别过程逐字出现，不再卡在「识别中」。
+    """
+    async def _event_stream():
+        if not payload.image:
+            yield f'data: {{"type":"error","message":{_json.dumps("未收到图片", ensure_ascii=False)}}}\n\n'
+            return
+
+        yield 'data: {"type":"start"}\n\n'
+        full = ""
+        async for chunk in _call_vl_stream(payload.image, _VL_PROMPT):
+            full += chunk
+            yield f'data: {{"type":"delta","text":{_json.dumps(chunk, ensure_ascii=False)}}}\n\n'
+
+        if not full.strip():
+            msg = "视觉模型不可用，无法识别画面。请确认已配置千问 key 并开通 qwen3-vl-plus。"
+            yield f'data: {{"type":"error","message":{_json.dumps(msg, ensure_ascii=False)}}}\n\n'
+            return
+
+        # 复用规则引擎判定（与文字/语音/传感器同一条唯一事实源）
+        result = await AgentService(db).infer(full, "experiment")
+        out = coach.vision_advice(result["level"], result.get("consequence", ""), result.get("correction", ""))
+        out["frame_description"] = full
+        out["level"] = result["level"]
+        out["risk_score"] = result["risk_score"]
+        out["consequence"] = result.get("consequence", "")
+        out["correction"] = result.get("correction", "")
+        out["available"] = True
+        yield f'data: {{"type":"result","payload":{_json.dumps(out, ensure_ascii=False)}}}\n\n'
+        yield f'data: {{"type":"done","text":{_json.dumps(full, ensure_ascii=False)}}}\n\n'
+
+    return StreamingResponse(
+        _event_stream(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "Connection": "keep-alive", "X-Accel-Buffering": "no"},
+    )

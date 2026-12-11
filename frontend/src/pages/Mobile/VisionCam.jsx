@@ -1,7 +1,7 @@
 import { useRef, useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import useAuthStore from '../../store/authStore'
-import { visionCheck } from '../../api/coach'
+import { visionCheckStream } from '../../api/coach'
 import { notifyHighRisk } from '../../utils/companionEvents'
 import '../../styles/mobile-vision.css'
 
@@ -22,6 +22,7 @@ export default function VisionCam() {
   const [cameraOn, setCameraOn] = useState(false)
   const [snapshot, setSnapshot] = useState('')
   const [result, setResult] = useState(null)
+  const [streamDesc, setStreamDesc] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [facing, setFacing] = useState('environment') // 后置优先
@@ -77,6 +78,7 @@ export default function VisionCam() {
     c.getContext('2d').drawImage(v, 0, 0, c.width, c.height)
     setSnapshot(c.toDataURL('image/jpeg', 0.85))
     setResult(null)
+    setStreamDesc('')
     setError('已拍下画面，点「分析风险」让 AI 自动识别。')
   }
 
@@ -87,8 +89,13 @@ export default function VisionCam() {
     }
     setLoading(true)
     setError('')
+    setResult(null)
+    setStreamDesc('')
     try {
-      const res = await visionCheck(snapshot)
+      // 流式识别：AI 画面描述逐字出现，最后给规则引擎判定结果
+      const res = await visionCheckStream(snapshot, {
+        onDelta: (_chunk, full) => setStreamDesc(full),
+      })
       setResult(res)
       if (res && res.available === false && res.tip) {
         setError(res.tip)
@@ -113,6 +120,7 @@ export default function VisionCam() {
   const retake = () => {
     setSnapshot('')
     setResult(null)
+    setStreamDesc('')
     setError('')
   }
 
@@ -162,11 +170,17 @@ export default function VisionCam() {
       {/* 错误 / 提示 */}
       {error && <div className="mvc-error">{error}</div>}
 
-      {/* AI 看到的画面 */}
-      {result && result.frame_description && (
+      {/* AI 看到的画面（流式：描述逐字出现，识别中带闪烁光标） */}
+      {(streamDesc || (result && result.frame_description)) && (
         <div className="mvc-desc">
-          <div className="mvc-desc__label">AI 看到的画面</div>
-          <div className="mvc-desc__text">{result.frame_description}</div>
+          <div className="mvc-desc__label">
+            AI 看到的画面
+            {loading && <span className="mvc-desc__busy">识别中…</span>}
+          </div>
+          <div className="mvc-desc__text">
+            {streamDesc || result.frame_description}
+            {loading && <span className="mvc-cursor">▌</span>}
+          </div>
         </div>
       )}
 
@@ -197,7 +211,7 @@ export default function VisionCam() {
           <>
             <button type="button" className="mvc-btn mvc-btn--ghost mvc-btn--big" disabled={loading} onClick={retake}>重拍</button>
             <button type="button" className="mvc-btn mvc-btn--primary mvc-btn--big" disabled={loading} onClick={analyze}>
-              {loading ? '识别中…' : '分析风险'}
+              {loading ? 'AI 识别中…' : '分析风险'}
             </button>
           </>
         )}
