@@ -102,9 +102,6 @@ export default function MobileLogin() {
             <button type="button" className="mlogin__chip" onClick={() => submit('student', '123456')}>
               🎓 学生
             </button>
-            <button type="button" className="mlogin__chip" onClick={() => submit('teacher', '123456')}>
-              🧑‍🏫 教师
-            </button>
           </div>
         </div>
 
