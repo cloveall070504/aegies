@@ -26,6 +26,9 @@ export default function VisionCam() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [facing, setFacing] = useState('environment') // 后置优先
+  const [liveMode, setLiveMode] = useState(false)
+  const busyRef = useRef(false)
+  const lastWarnRef = useRef({ key: '', at: 0 })
 
   useEffect(() => {
     if (!token) navigate('/login', { replace: true })
@@ -69,14 +72,78 @@ export default function VisionCam() {
   // 页面卸载时释放摄像头
   useEffect(() => () => stopCamera(), [stopCamera])
 
-  const capture = () => {
+  // 抽一帧：返回 base64，不落 snapshot（实时模式下不打断取景）
+  const grabFrame = useCallback(() => {
     const v = videoRef.current
-    if (!v || !v.videoWidth) return
+    if (!v || !v.videoWidth) return ''
     const c = document.createElement('canvas')
     c.width = v.videoWidth
     c.height = v.videoHeight
     c.getContext('2d').drawImage(v, 0, 0, c.width, c.height)
-    setSnapshot(c.toDataURL('image/jpeg', 0.85))
+    return c.toDataURL('image/jpeg', 0.8)
+  }, [])
+
+  // 一次识别（手动 / 实时共用）：流式描述 + 规则判定 + 高危语音（带去重）
+  const runCheck = useCallback(async (frame, { live = false } = {}) => {
+    if (!frame || busyRef.current) return
+    busyRef.current = true
+    setLoading(true)
+    setStreamDesc('')
+    setError('')
+    try {
+      const res = await visionCheckStream(frame, {
+        onDelta: (_chunk, full) => setStreamDesc(full),
+      })
+      setResult(res)
+      if (res && res.available === false && res.tip) setError(res.tip)
+      if (res && res.must_warn) {
+        // 实时模式同一类风险 8 秒内只喊一次，避免每帧重复念
+        const key = `${res.level}|${(res.consequence || '').slice(0, 24)}`
+        const now = Date.now()
+        const silent = live && key === lastWarnRef.current.key && now - lastWarnRef.current.at < 8000
+        if (!silent) {
+          lastWarnRef.current = { key, at: now }
+          let line = '危险操作！'
+          if (res.consequence) line += ` 后果：${res.consequence}`
+          if (res.correction) {
+            const first = String(res.correction).split('\n').filter(Boolean)[0]
+            if (first) line += ` 正确做法：${first}`
+          }
+          notifyHighRisk(line, { expression: 'alert', ms: 10000 })
+        }
+      }
+    } catch (e) {
+      if (!live) setError('分析失败：' + (e.message || '网络错误'))
+    } finally {
+      busyRef.current = false
+      setLoading(false)
+    }
+  }, [])
+
+  // 实时巡逻：每 2.5 秒自动抓帧。云端 VL 每帧 1~3 秒，busyRef 防请求堆积
+  useEffect(() => {
+    if (!liveMode || !cameraOn) return
+    const timer = setInterval(() => runCheck(grabFrame(), { live: true }), 2500)
+    return () => clearInterval(timer)
+  }, [liveMode, cameraOn, grabFrame, runCheck])
+
+  const toggleLive = () => {
+    if (liveMode) {
+      setLiveMode(false)
+    } else {
+      setSnapshot('')
+      setResult(null)
+      setStreamDesc('')
+      setError('')
+      lastWarnRef.current = { key: '', at: 0 }
+      setLiveMode(true)
+    }
+  }
+
+  const capture = () => {
+    const frame = grabFrame()
+    if (!frame) return
+    setSnapshot(frame)
     setResult(null)
     setStreamDesc('')
     setError('已拍下画面，点「分析风险」让 AI 自动识别。')
@@ -87,34 +154,7 @@ export default function VisionCam() {
       setError('请先拍照，再点分析。')
       return
     }
-    setLoading(true)
-    setError('')
-    setResult(null)
-    setStreamDesc('')
-    try {
-      // 流式识别：AI 画面描述逐字出现，最后给规则引擎判定结果
-      const res = await visionCheckStream(snapshot, {
-        onDelta: (_chunk, full) => setStreamDesc(full),
-      })
-      setResult(res)
-      if (res && res.available === false && res.tip) {
-        setError(res.tip)
-      }
-      // 高危操作 → 数字人开口提醒（摄像头页无数字人舞台，纯声音提醒）
-      if (res && res.must_warn) {
-        let line = '危险操作！'
-        if (res.consequence) line += ` 后果：${res.consequence}`
-        if (res.correction) {
-          const first = String(res.correction).split('\n').filter(Boolean)[0]
-          if (first) line += ` 正确做法：${first}`
-        }
-        notifyHighRisk(line, { expression: 'alert', ms: 10000 })
-      }
-    } catch (e) {
-      setError('分析失败：' + (e.message || '网络错误'))
-    } finally {
-      setLoading(false)
-    }
+    await runCheck(snapshot)
   }
 
   const retake = () => {
@@ -139,9 +179,9 @@ export default function VisionCam() {
         <button type="button" className="mvc-topbtn" onClick={switchCamera} disabled={!cameraOn} aria-label="切换摄像头">⇄</button>
       </header>
 
-      {/* 取景 / 快照区 */}
+      {/* 取景 / 快照区：实时模式下 video 常驻，风险标签直接叠在实时画面上 */}
       <div className="mvc-stage">
-        {!snapshot ? (
+        {(!snapshot || liveMode) ? (
           <>
             <video ref={videoRef} className="mvc-video" playsInline muted autoPlay />
             {!cameraOn && (
@@ -156,7 +196,6 @@ export default function VisionCam() {
         ) : (
           <div className="mvc-shot">
             <img src={snapshot} alt="操作快照" className="mvc-snapshot" />
-            {/* 伪 AR 叠加层：风险标签浮在快照左上角 */}
             {result && (
               <div className={`mvc-ar ${result.must_warn ? 'mvc-ar--warn' : 'mvc-ar--safe'}`}>
                 <span className="mvc-ar__badge">{LEVEL_LABEL[result.level] || result.level}</span>
@@ -164,6 +203,16 @@ export default function VisionCam() {
               </div>
             )}
           </div>
+        )}
+        {/* 实时 AR 叠加层：跟随实时画面 */}
+        {liveMode && result && (
+          <div className={`mvc-ar ${result.must_warn ? 'mvc-ar--warn' : 'mvc-ar--safe'}`}>
+            <span className="mvc-ar__badge">{LEVEL_LABEL[result.level] || result.level}</span>
+            {result.risk_score != null && <span className="mvc-ar__score">风险分 {result.risk_score}</span>}
+          </div>
+        )}
+        {liveMode && (
+          <div className="mvc-live-tag">{loading ? '识别中…' : '实时监控中'}</div>
         )}
       </div>
 
@@ -203,10 +252,18 @@ export default function VisionCam() {
         </div>
       )}
 
-      {/* 底部操作栏 */}
+      {/* 底部操作栏：实时模式常驻开关 + 手动拍照/分析 */}
       <footer className="mvc-actions">
-        {!snapshot ? (
-          <button type="button" className="mvc-btn mvc-btn--primary mvc-btn--big" disabled={!cameraOn || loading} onClick={capture}>拍照</button>
+        <button
+          type="button"
+          className={`mvc-btn mvc-btn--big ${liveMode ? 'mvc-btn--warn' : 'mvc-btn--ghost'}`}
+          disabled={!cameraOn}
+          onClick={toggleLive}
+        >
+          {liveMode ? '⏹ 停止实时识别' : '🔴 实时识别'}
+        </button>
+        {!liveMode && (!snapshot ? (
+          <button type="button" className="mvc-btn mvc-btn--primary mvc-btn--big" disabled={!cameraOn || loading} onClick={capture}>拍照识别</button>
         ) : (
           <>
             <button type="button" className="mvc-btn mvc-btn--ghost mvc-btn--big" disabled={loading} onClick={retake}>重拍</button>
@@ -214,7 +271,7 @@ export default function VisionCam() {
               {loading ? 'AI 识别中…' : '分析风险'}
             </button>
           </>
-        )}
+        ))}
       </footer>
     </div>
   )

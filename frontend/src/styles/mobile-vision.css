@@ -169,4 +169,19 @@
   font-weight: 600;
 }
 .mvc-btn--ghost { background: rgba(255, 255, 255, .1); color: #e8eef6; }
+.mvc-btn--warn { background: rgba(239, 68, 68, .9); color: #fff; font-weight: 600; }
 .mvc-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* 实时监控角标 */
+.mvc-live-tag {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(239, 68, 68, .85);
+  backdrop-filter: blur(4px);
+}
