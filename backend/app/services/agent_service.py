@@ -973,11 +973,15 @@ class AgentService:
     def __init__(self, db):
         self.db = db
 
-    async def infer(self, behavior: str, scene_type: str = "experiment", history: Optional[List[str]] = None) -> dict:
+    async def infer(self, behavior: str, scene_type: str = "experiment", history: Optional[List[str]] = None, narrative: bool = True) -> dict:
         """核心推理入口：对一条操作/行为做风险判定，返回完整判定结果。
 
         history 为前序操作步骤：只进 LLM 旁白 prompt 提供叙事上下文，
         绝不参与关键词/RAG/等级/分数等确定性判定（规则引擎仍是唯一真相源）。
+
+        narrative=False 为「快速模式」：跳过 Actor 与 Critic 两次 LLM 调用，
+        只用确定性规则引擎出结果（毫秒级），旁白取规则文案。适用于对延迟敏感的
+        交互场景（如 3D 实验室选择操作后的即时反馈）；LLM 增强可另走异步旁白接口。
 
         流程（规则引擎为唯一事实源，LLM 仅做旁白润色）：
           1. RAG 检索命中风险点条款（refs），取模板；
@@ -1090,7 +1094,10 @@ class AgentService:
         )
         # 非阻塞调用 Ollama（线程池 + 并发信号量 + 超时兜底），失败/超时自动降级规则引擎。
         # ENABLE_LLM_NARRATIVE=False 时完全跳过（纯规则叙事，零幻觉）。
-        raw_reply = await try_ollama_generate_async(actor_prompt) if settings.ENABLE_LLM_NARRATIVE else None
+        raw_reply = (
+            await try_ollama_generate_async(actor_prompt)
+            if (narrative and settings.ENABLE_LLM_NARRATIVE) else None
+        )
         # 兜底：剥离 LLM 可能自创的《书名号》虚构条款，避免污染旁白 / 触发 Critic 误报。
         if raw_reply:
             raw_reply = _sanitize_clause_refs(raw_reply, refs)

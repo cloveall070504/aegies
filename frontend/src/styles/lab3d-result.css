@@ -25,6 +25,14 @@
   animation: mresPop 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes mresPop { from { opacity: 0; transform: scale(0.94) translateY(12px); } to { opacity: 1; transform: none; } }
+.mres--danger { animation: mresPop 0.3s cubic-bezier(0.22,1,0.36,1), mresShake 0.5s ease-in-out 0.3s 2; }
+@keyframes mresShake {
+  0%, 100% { margin-left: 0; }
+  20% { margin-left: -4px; }
+  40% { margin-left: 4px; }
+  60% { margin-left: -3px; }
+  80% { margin-left: 3px; }
+}
 
 .mres__head {
   display: flex;
@@ -53,6 +61,25 @@
   background: radial-gradient(circle at 50% 35%, #13203c 0%, #060b16 72%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
+.mres__canvas-wrap {
+  width: 100%; height: 100%;
+  animation: mresDolly 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transform-origin: center 55%;
+}
+@keyframes mresDolly {
+  0% { transform: scale(0.82); opacity: 0.4; }
+  60% { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.mres__vignette {
+  position: absolute; inset: 0; pointer-events: none;
+  box-shadow: inset 0 0 90px 20px rgba(200, 30, 30, 0.55);
+  animation: mresAlarm 1.6s ease-in-out infinite alternate;
+}
+@keyframes mresAlarm {
+  0% { opacity: 0.25; box-shadow: inset 0 0 70px 12px rgba(200,30,30,.4); }
+  100% { opacity: 0.7; box-shadow: inset 0 0 110px 28px rgba(220,30,30,.7); }
+}
 .mres__stage-hint {
   position: absolute; left: 14px; bottom: 12px;
   font-size: 11px; color: rgba(200, 220, 240, 0.6);
@@ -71,6 +98,11 @@
   flex-direction: column;
   gap: 12px;
 }
+.mres__predict {
+  font-size: 12px; padding: 7px 11px; border-radius: 8px;
+  background: rgba(255,82,82,.1); color: #ff8a80; border: 1px solid rgba(255,82,82,.3);
+}
+.mres__predict--ok { background: rgba(102,187,106,.1); color: #a5d6a7; border-color: rgba(102,187,106,.3); }
 .mres__behavior { font-size: 12px; color: rgba(232, 238, 246, 0.5); }
 .mres__label { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
 .mres__consequence p, .mres__advice p {

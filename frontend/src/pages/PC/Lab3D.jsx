@@ -111,6 +111,7 @@ export default function Lab3D() {
   const [history, setHistory] = useState([])
   const [started, setStarted] = useState(false)
   const [showResult, setShowResult] = useState(false) // 后果演示大浮层
+  const [predict, setPredict] = useState(null) // 预判式试错：{ action, label }
   const { speak } = useDigitalHumanStore()
   const effectTimer = useRef(null)
   const viewportRef = useRef(null)
@@ -172,15 +173,31 @@ export default function Lab3D() {
     speak(`点击了${FOCUS_LABEL[key] || key}，选一个操作试试。`, { ms: 4000 })
   }, [speak])
 
-  // 执行操作 → 后端规则引擎判定 → AI 提醒 + 后果动画
-  const runAction = useCallback(async (action) => {
+  // 预判式试错 ①：学生点操作后先不执行，让他预判后果
+  const askPredict = useCallback((action) => {
+    if (!action || loading) return
+    setBubble(null)
+    setResult(null)
+    setAiCard(null)
+    setPredict({ action, label: action.label })
+    speak('先别急着动手——你觉得这样做会发生什么？选一个你的预判，我们再揭晓。', { expression: 'focus' })
+  }, [loading, speak])
+
+  // 预判级别 → 对应的风险等级（用于对比对错）
+  const PREDICT_LEVEL = { safe: ['none', 'low'], warn: ['medium'], danger: ['high'] }
+  const PREDICT_LABEL = { safe: '安全 / 没问题', warn: '有风险，需要小心', danger: '高危，会出事故' }
+
+  // 预判式试错 ②：学生选完预判，立即执行并揭晓对错
+  const runAction = useCallback(async (prediction) => {
+    const action = predict?.action
     if (!action || loading) return
     setLoading(true)
     setError('')
-    setBubble(null)
+    setPredict(null)
     const mergedParams = { ...params, ...(action.params || {}) }
     if (action.params) setParams(mergedParams)
     try {
+      // 快速判定（后端已跳过 LLM，毫秒级返回）
       const res = await evaluateLab3D({
         scene_id: sceneId,
         step_index: stepIndex,
@@ -188,7 +205,9 @@ export default function Lab3D() {
         params: mergedParams,
         history,
       })
-      setResult(res)
+      const predictedLevels = PREDICT_LEVEL[prediction] || []
+      const correct = predictedLevels.includes(res.level)
+      setResult({ ...res, prediction, predictCorrect: correct, predictLabel: PREDICT_LABEL[prediction] })
       setAiCard(res.reminder)
       setHistory((h) => [...h, res.behavior || action.label])
 
@@ -200,14 +219,15 @@ export default function Lab3D() {
       // 选择操作后弹出大的 3D 后果演示窗
       setShowResult(true)
 
-      // 数字人旁白（AI 提醒文案来自规则引擎结论）
-      speak(res.reminder?.speak || '这一步先这样。', { expression: res.reminder?.must_warn ? 'alert' : 'calm' })
+      // 数字人旁白：先点评预判，再给规则引擎结论
+      const judge = correct ? '你判断对了。' : '这次预判偏了，记住这个后果。'
+      speak(judge + (res.reminder?.speak || ''), { expression: res.reminder?.must_warn ? 'alert' : 'calm' })
     } catch (e) {
       setError(e.message)
     } finally {
       setLoading(false)
     }
-  }, [loading, params, sceneId, stepIndex, history, speak])
+  }, [predict, loading, params, sceneId, stepIndex, history, speak])
 
   // 「我该怎么办」→ AI 引导
   const askGuide = useCallback(async () => {
@@ -277,10 +297,26 @@ export default function Lab3D() {
                 <button type="button" className="lab3d__bubble-x" onClick={() => setBubble(null)}>×</button>
               </div>
               {bubble.actions.map((a, i) => (
-                <button type="button" key={i} className="lab3d__bubble-opt" disabled={loading} onClick={() => runAction(a)}>
+                <button type="button" key={i} className="lab3d__bubble-opt" disabled={loading} onClick={() => askPredict(a)}>
                   {a.label}
                 </button>
               ))}
+            </div>
+          )}
+
+          {/* 预判式试错：先猜后果，再揭晓 */}
+          {predict && (
+            <div className="lab3d_predict">
+              <div className="lab3d_predict-head">
+                <span className="lab3d_predict-q">🤔 先预判：这样做会发生什么？</span>
+                <button type="button" className="lab3d__bubble-x" onClick={() => setPredict(null)}>×</button>
+              </div>
+              <div className="lab3d_predict-action">你选的操作：{predict.label}</div>
+              <div className="lab3d_predict-options">
+                <button type="button" className="lab3d_predict-opt lab3d_predict-opt--safe" onClick={() => runAction('safe')}>✅ 安全，没问题</button>
+                <button type="button" className="lab3d_predict-opt lab3d_predict-opt--warn" onClick={() => runAction('warn')}>⚠️ 有风险，要小心</button>
+                <button type="button" className="lab3d_predict-opt lab3d_predict-opt--danger" onClick={() => runAction('danger')}>🚨 高危，会出事故</button>
+              </div>
             </div>
           )}
         </div>
@@ -327,7 +363,7 @@ export default function Lab3D() {
 
               {/* 执行当前步骤操作（用当前参数） */}
               {stage && STEP_ACTIONS[stage] && (
-                <button type="button" className="lab3d__execute" disabled={loading} onClick={() => runAction(STEP_ACTIONS[stage][0])}>
+                <button type="button" className="lab3d__execute" disabled={loading} onClick={() => askPredict(STEP_ACTIONS[stage][0])}>
                   ▶ 使用当前参数执行本步
                 </button>
               )}
@@ -346,6 +382,11 @@ export default function Lab3D() {
                     <span style={{ color: LEVEL_COLOR[result.level] }}>{LEVEL_LABEL[result.level]}</span>
                     <span className="lab3d__score">风险分 {result.risk_score}</span>
                   </div>
+                  {result.predictLabel && (
+                    <div className={`lab3d_predict-result${result.predictCorrect ? ' lab3d_predict-result--ok' : ''}`}>
+                      {result.predictCorrect ? '✓' : '✗'} 你的预判「{result.predictLabel}」{result.predictCorrect ? '正确' : '与实际不符'}
+                    </div>
+                  )}
                   <p className="lab3d__behavior">执行：{result.behavior}</p>
                   {result.consequence && <p className="lab3d__consequence">⚠️ {result.consequence}</p>}
                   {stepIndex < steps.length - 1 && (

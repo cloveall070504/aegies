@@ -180,8 +180,9 @@ async def evaluate(req: EvalReq, user: User = Depends(get_current_user), db: Ses
     if len(behavior) < 2:
         return fail("请先在 3D 场景里设置参数或选择操作", code=400)
 
-    # 规则引擎判定（history 只用于叙事连贯，不改判定）
-    res = await AgentService(db).infer(behavior, req.scene_id, req.history or [])
+    # 快速判定：跳过 Actor/Critic 两次 LLM 调用，规则引擎毫秒级返回。
+    # 学生点完操作要立刻看到反馈，LLM 旁白不能阻塞判定（体验优化第 0 项）。
+    res = await AgentService(db).infer(behavior, req.scene_id, req.history or [], narrative=False)
 
     # AI 提醒 + 修改意见（基于规则引擎结论，不自行生成安全结论）
     reminder = _ai_reminder(

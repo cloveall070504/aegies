@@ -80,6 +80,35 @@
 .lab3d__bubble-opt:hover:not(:disabled) { background: rgba(0,229,255,.1); border-color: rgba(0,229,255,.5); color: #fff; }
 .lab3d__bubble-opt:disabled { opacity: .5; cursor: wait; }
 
+/* 预判式试错浮层 */
+.lab3d_predict {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(330px, 88%); z-index: 22;
+  background: rgba(6, 12, 24, 0.97);
+  border: 1px solid rgba(168, 85, 247, 0.6);
+  border-radius: 14px; padding: 16px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.7), 0 0 22px rgba(168, 85, 247, 0.18);
+  animation: lab3dBubbleIn 0.25s cubic-bezier(.22, 1, .36, 1);
+}
+.lab3d_predict-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.lab3d_predict-q { font-size: 14px; font-weight: 700; color: #ce93d8; }
+.lab3d_predict-action { font-size: 12px; color: rgba(232, 238, 246, 0.6); margin-bottom: 12px; line-height: 1.5; }
+.lab3d_predict-options { display: flex; flex-direction: column; gap: 8px; }
+.lab3d_predict-opt {
+  width: 100%; text-align: left; border-radius: 9px; padding: 10px 12px;
+  font-size: 13px; cursor: pointer; transition: all .18s;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(232, 238, 246, 0.88);
+}
+.lab3d_predict-opt--safe:hover { background: rgba(102,187,106,.14); border-color: rgba(102,187,106,.6); }
+.lab3d_predict-opt--warn:hover { background: rgba(255,183,77,.14); border-color: rgba(255,183,77,.6); }
+.lab3d_predict-opt--danger:hover { background: rgba(255,82,82,.14); border-color: rgba(255,82,82,.6); }
+.lab3d_predict-result {
+  font-size: 12px; padding: 7px 10px; border-radius: 8px;
+  background: rgba(255, 82, 82, 0.1); color: #ff8a80; border: 1px solid rgba(255,82,82,.3);
+}
+.lab3d_predict-result--ok { background: rgba(102,187,106,.1); color: #a5d6a7; border-color: rgba(102,187,106,.3); }
+
 /* 右侧面板 */
 .lab3d__panel {
   background: rgba(255,255,255,.025); border: 1px solid rgba(255,255,255,.08);

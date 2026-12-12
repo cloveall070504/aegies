@@ -1,11 +1,20 @@
 import { Canvas, useFrame } from '@react-three/fiber'
 import { OrbitControls, Text, RoundedBox } from '@react-three/drei'
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, useEffect } from 'react'
 import * as THREE from 'three'
 import '../styles/lab3d-result.css'
 
 const LEVEL_COLOR = { high: '#ff5252', medium: '#ffb74d', low: '#4fc3f7', none: '#66bb6a' }
 const LEVEL_LABEL = { high: '高风险', medium: '中风险', low: '低风险', none: '安全' }
+
+// 慢镜头：模态打开前 1.4 秒动画以 0.4 倍速播放，之后恢复常速。
+// 各动画共享同一时钟映射（由挂载时刻起算），避免节奏不一致。
+let _modalMountAt = null
+function animTime(clock) {
+  if (_modalMountAt === null) _modalMountAt = clock.elapsedTime
+  const t = clock.elapsedTime - _modalMountAt
+  return t < 1.4 ? t * 0.4 : 0.56 + (t - 1.4)
+}
 
 // 后果动画在模态里持续循环播放，便于看清
 function Splash({ color = '#ff5252', count = 46 }) {
@@ -16,7 +25,7 @@ function Splash({ color = '#ff5252', count = 46 }) {
   })), [count])
   useFrame(({ clock }) => {
     if (!ref.current) return
-    const t = (clock.elapsedTime * 0.75) % 1.7
+    const t = (animTime(clock) * 0.75) % 1.7
     ref.current.children.forEach((p, i) => {
       const q = ps[i]
       p.position.x = Math.cos(q.a) * q.s * t
@@ -42,7 +51,7 @@ function Fire() {
   useFrame(({ clock }) => {
     if (!ref.current) return
     ref.current.children.forEach((m, i) => {
-      m.scale.y = 0.85 + Math.sin(clock.elapsedTime * 8 + i) * 0.25
+      m.scale.y = 0.85 + Math.sin(animTime(clock) * 8 + i) * 0.25
       m.rotation.y += 0.02
     })
   })
@@ -66,7 +75,7 @@ function Crack() {
   })), [])
   useFrame(({ clock }) => {
     if (!ref.current) return
-    const t = (clock.elapsedTime * 0.7) % 1.6
+    const t = (animTime(clock) * 0.7) % 1.6
     ref.current.children.forEach((p, i) => {
       const q = shards[i]
       p.position.x = Math.cos(q.a) * q.s * t
@@ -117,6 +126,8 @@ function Beaker() {
 
 function Scene({ effect, level }) {
   const color = LEVEL_COLOR[level] || '#ff5252'
+  // 每次打开后果窗都从慢镜头重新开始计时
+  useEffect(() => { _modalMountAt = null }, [])
   return (
     <Canvas shadows camera={{ position: [3.4, 2.6, 4.4], fov: 40 }} dpr={[1, 1.75]} gl={{ antialias: true }}>
       <group position={[0, 0.9, 0]}>
@@ -148,16 +159,24 @@ export default function Lab3DResultModal({ result, effect, onClose }) {
 
   return (
     <div className="mres-backdrop" onClick={onClose}>
-      <div className="mres" onClick={(e) => e.stopPropagation()}>
+      <div className={`mres${danger ? ' mres--danger' : ''}`} onClick={(e) => e.stopPropagation()}>
         <div className="mres__head">
           <span className="mres__title" style={{ color }}>⚠️ 后果演示 · {LEVEL_LABEL[level]}</span>
           <button type="button" className="mres__close" onClick={onClose}>关闭 ×</button>
         </div>
         <div className="mres__stage">
-          <Scene effect={effect} level={level} />
+          <div className="mres__canvas-wrap">
+            <Scene effect={effect} level={level} />
+          </div>
+          {danger && <div className="mres__vignette" />}
           <div className="mres__stage-hint">🖱️ 可拖动旋转 · 后果循环演示中</div>
         </div>
         <div className="mres__body">
+          {result.predictLabel && (
+            <div className={`mres__predict${result.predictCorrect ? ' mres__predict--ok' : ''}`}>
+              {result.predictCorrect ? '✓ 预判正确' : '✗ 预判偏差'} · 你选的是「{result.predictLabel}」
+            </div>
+          )}
           <div className="mres__behavior">执行操作：{result.behavior}</div>
           {danger && result.consequence && (
             <div className="mres__consequence">
