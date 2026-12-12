@@ -57,7 +57,12 @@ function Interactive({ id, focus, onPick, children, position }) {
   return (
     <group
       position={position}
-      onClick={(e) => { e.stopPropagation(); onPick && onPick(id) }}
+      onClick={(e) => {
+        e.stopPropagation()
+        // 传出点击的屏幕坐标，供容器在器材旁弹出操作气泡
+        const native = e.nativeEvent || e
+        onPick && onPick(id, { x: native.clientX || 0, y: native.clientY || 0 })
+      }}
       onPointerOver={(e) => { e.stopPropagation(); setHover(true); document.body.style.cursor = 'pointer' }}
       onPointerOut={() => { setHover(false); document.body.style.cursor = 'auto' }}
     >

@@ -101,6 +101,83 @@
   border-radius: 8px;
   pointer-events: none;
 }
+
+/* 器材旁操作气泡 */
+.lab3d__bubble {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 250px;
+  background: rgba(6, 12, 24, 0.96);
+  border: 1px solid rgba(0, 229, 255, 0.55);
+  border-radius: 12px;
+  padding: 8px;
+  z-index: 20;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.65), 0 0 18px rgba(0, 229, 255, 0.15);
+  animation: lab3dBubbleIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes lab3dBubbleIn {
+  from { opacity: 0; transform: translate(-50%, -46%) scale(0.92); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+.lab3d__bubble-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: #00e5ff;
+  padding: 2px 4px 8px;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.14);
+  margin-bottom: 6px;
+}
+.lab3d__bubble-x {
+  background: transparent;
+  border: none;
+  color: rgba(232, 238, 246, 0.55);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 3px;
+}
+.lab3d__bubble-x:hover { color: #fff; }
+.lab3d__bubble-opt {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(232, 238, 246, 0.85);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  margin-bottom: 5px;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.lab3d__bubble-opt:last-child { margin-bottom: 0; }
+.lab3d__bubble-opt:hover:not(:disabled) {
+  background: rgba(0, 229, 255, 0.1);
+  border-color: rgba(0, 229, 255, 0.5);
+  color: #fff;
+}
+.lab3d__bubble-opt:disabled { opacity: 0.5; cursor: wait; }
+
+/* 引导提示 */
+.lab3d__guide {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: rgba(0, 229, 255, 0.85);
+  background: rgba(0, 229, 255, 0.07);
+  border: 1px dashed rgba(0, 229, 255, 0.3);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-top: 4px;
+}
+.lab3d__guide-icon { font-size: 18px; }
 .lab3d__effect-tag {
   position: absolute;
   top: 14px;
