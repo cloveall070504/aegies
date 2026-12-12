@@ -4,6 +4,7 @@ import { listScenes, getSceneSteps } from '../../api/scenes'
 import { evaluateLab3D, guideLab3D } from '../../api/index'
 import useDigitalHumanStore from '../../store/digitalHumanStore'
 import Lab3DScene from '../../components/Lab3DScene'
+import Lab3DResultModal from '../../components/Lab3DResultModal'
 import '../../styles/lab3d.css'
 
 const LEVEL_LABEL = { high: '高风险', medium: '中风险', low: '低风险', none: '安全' }
@@ -109,6 +110,7 @@ export default function Lab3D() {
   const [bubble, setBubble] = useState(null)
   const [history, setHistory] = useState([])
   const [started, setStarted] = useState(false)
+  const [showResult, setShowResult] = useState(false) // 后果演示大浮层
   const { speak } = useDigitalHumanStore()
   const effectTimer = useRef(null)
   const viewportRef = useRef(null)
@@ -135,6 +137,7 @@ export default function Lab3D() {
       setBubble(null)
       setHistory([])
       setStarted(false)
+      setShowResult(false)
     }).catch((e) => setError(e.message))
   }, [sceneId])
 
@@ -194,6 +197,9 @@ export default function Lab3D() {
       clearTimeout(effectTimer.current)
       effectTimer.current = setTimeout(() => setEffect('none'), 4200)
 
+      // 选择操作后弹出大的 3D 后果演示窗
+      setShowResult(true)
+
       // 数字人旁白（AI 提醒文案来自规则引擎结论）
       speak(res.reminder?.speak || '这一步先这样。', { expression: res.reminder?.must_warn ? 'alert' : 'calm' })
     } catch (e) {
@@ -227,7 +233,7 @@ export default function Lab3D() {
 
   const restart = () => {
     setStepIndex(0); setParams(DEFAULT_PARAMS); setResult(null); setAiCard(null)
-    setEffect('none'); setBubble(null); setHistory([]); setStarted(false)
+    setEffect('none'); setBubble(null); setHistory([]); setStarted(false); setShowResult(false)
   }
 
   const sceneName = scenes.find((s) => s.scene_code === sceneId)?.name || '实验'
@@ -363,6 +369,15 @@ export default function Lab3D() {
           )}
         </div>
       </div>
+
+      {/* 选择操作后弹出的 3D 后果演示大浮层 */}
+      {showResult && result && (
+        <Lab3DResultModal
+          result={result}
+          effect={effect}
+          onClose={() => setShowResult(false)}
+        />
+      )}
     </div>
   )
 }

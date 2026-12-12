@@ -1,0 +1,106 @@
+/* 3D 后果演示大浮层 */
+.mres-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: rgba(2, 6, 14, 0.78);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  animation: mresFade 0.25s ease;
+}
+@keyframes mresFade { from { opacity: 0; } to { opacity: 1; } }
+
+.mres {
+  width: min(920px, 96vw);
+  max-height: 94vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(160deg, #0d1730 0%, #070c18 100%);
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7), 0 0 40px rgba(0, 229, 255, 0.08);
+  animation: mresPop 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes mresPop { from { opacity: 0; transform: scale(0.94) translateY(12px); } to { opacity: 1; transform: none; } }
+
+.mres__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex: 0 0 auto;
+}
+.mres__title { font-size: 16px; font-weight: 700; letter-spacing: 0.03em; }
+.mres__close {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(232, 238, 246, 0.75);
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.mres__close:hover { border-color: rgba(0, 229, 255, 0.5); color: #00e5ff; }
+
+.mres__stage {
+  position: relative;
+  height: min(48vh, 420px);
+  flex: 0 0 auto;
+  background: radial-gradient(circle at 50% 35%, #13203c 0%, #060b16 72%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.mres__stage-hint {
+  position: absolute; left: 14px; bottom: 12px;
+  font-size: 11px; color: rgba(200, 220, 240, 0.6);
+  background: rgba(6, 12, 24, 0.72); padding: 5px 10px; border-radius: 8px; pointer-events: none;
+}
+.mres__countdown {
+  position: absolute; right: 14px; top: 12px;
+  font-size: 11px; color: rgba(200, 220, 240, 0.55);
+  background: rgba(6, 12, 24, 0.6); padding: 4px 10px; border-radius: 999px; pointer-events: none;
+}
+
+.mres__body {
+  padding: 16px 22px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mres__behavior { font-size: 12px; color: rgba(232, 238, 246, 0.5); }
+.mres__label { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+.mres__consequence p, .mres__advice p {
+  font-size: 13px; line-height: 1.65; color: rgba(232, 238, 246, 0.85); margin: 0;
+  white-space: pre-line;
+}
+.mres__advice {
+  background: rgba(102, 187, 106, 0.08);
+  border: 1px solid rgba(102, 187, 106, 0.25);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.mres__advice .mres__label { color: #a5d6a7; }
+.mres__safe { font-size: 13px; color: #a5d6a7; margin: 0; }
+
+.mres__foot {
+  padding: 12px 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+}
+.mres__ok {
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.92), rgba(124, 77, 255, 0.92));
+  color: #04121c;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 24px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mres__ok:hover { filter: brightness(1.1); }
