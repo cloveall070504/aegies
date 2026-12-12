@@ -7,7 +7,7 @@
 - 语义匹配：使用 RAG 服务的 TF-IDF 余弦相似度替代 2-gram 匹配
 """
 import re
-from typing import List
+from typing import List, Optional
 
 from app.services.prompt_service import get_template
 from app.services.rag_service import RAGService, _tokenize, try_ollama_generate, try_ollama_generate_async
@@ -973,8 +973,11 @@ class AgentService:
     def __init__(self, db):
         self.db = db
 
-    async def infer(self, behavior: str, scene_type: str = "experiment") -> dict:
+    async def infer(self, behavior: str, scene_type: str = "experiment", history: Optional[List[str]] = None) -> dict:
         """核心推理入口：对一条操作/行为做风险判定，返回完整判定结果。
+
+        history 为前序操作步骤：只进 LLM 旁白 prompt 提供叙事上下文，
+        绝不参与关键词/RAG/等级/分数等确定性判定（规则引擎仍是唯一真相源）。
 
         流程（规则引擎为唯一事实源，LLM 仅做旁白润色）：
           1. RAG 检索命中风险点条款（refs），取模板；
@@ -1063,7 +1066,17 @@ class AgentService:
             behavior=behavior,
             scene_type=scene_type,
             refs=ref_text or "暂无检索到相关条款，请基于通用安全常识判断。",
-        ) + (
+        )
+        # 沙盘上下文：前序步骤只作叙事背景（如"接着上一步的补救"），
+        # 不改变下方标准答案的等级/后果/整改——那由规则引擎唯一决定。
+        if history:
+            prior = "；".join(str(h).strip() for h in history[-6:] if str(h).strip())
+            if prior:
+                actor_prompt += (
+                    "\n\n【前序操作（仅供叙事连贯，不改变风险判定）】\n" + prior
+                    + "\n你可以用「承接上一步」的口吻表达，但风险等级、后果、整改只能依据下方规则引擎标准答案。"
+                )
+        actor_prompt += (
             "\n\n【规则引擎标准答案（唯一事实源，你必须基于此回答，不得偏离）】\n"
             f"风险等级：{level}\n"
             f"标准后果：{consequence}\n"
