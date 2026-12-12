@@ -653,6 +653,10 @@
   border-left: 1px solid rgba(0, 229, 255, 0.12);
   backdrop-filter: blur(14px);
 }
+/* 3D 实验室等宽内容模块：抽屉向左扩展，给三维视口更多空间 */
+.drawer__body--wide {
+  padding: 14px 16px 24px;
+}
 
 /* 功能面板打开时：数字人左移缩小，语音输入应跟随数字人（舞台中心），
    而不是继续钉在视口正中，避免与右侧面板/抽屉内容错位。
