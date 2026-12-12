@@ -1,359 +1,147 @@
 /* 3D 化学实验室（学生端功能面板内） */
 
-.lab3d__loading {
-  display: grid;
-  place-items: center;
-  min-height: 320px;
-  color: rgba(0, 229, 255, 0.85);
-  font-size: 14px;
-  letter-spacing: 0.05em;
-}
+.lab3d { display: flex; flex-direction: column; gap: 12px; min-height: 520px; }
 
-.lab3d {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-height: 520px;
-}
+.lab3d__loading { display: grid; place-items: center; min-height: 320px; color: rgba(0,229,255,.85); font-size: 14px; }
 
-/* 顶部场景切换 */
-.lab3d__toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
+/* ① 选择实验 */
+.lab3d__setup {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  background: rgba(255,255,255,.025); border: 1px solid rgba(255,255,255,.08);
+  border-radius: 14px; padding: 10px 12px;
 }
-.lab3d__scenes {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  flex: 1;
-}
+.lab3d__setup-label { font-size: 12px; color: #00e5ff; font-weight: 700; white-space: nowrap; }
+.lab3d__scenes { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
 .lab3d__scene {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: rgba(232, 238, 246, 0.7);
-  padding: 6px 12px;
-  border-radius: 999px;
-  font-size: 12px;
-  cursor: pointer;
-  transition: all 0.2s;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12);
+  color: rgba(232,238,246,.7); padding: 6px 12px; border-radius: 999px;
+  font-size: 12px; cursor: pointer; transition: all .2s;
 }
-.lab3d__scene:hover {
-  border-color: rgba(0, 229, 255, 0.45);
-  color: #e8eef6;
-}
-.lab3d__scene--active {
-  background: rgba(0, 229, 255, 0.14);
-  border-color: rgba(0, 229, 255, 0.65);
-  color: #00e5ff;
-}
+.lab3d__scene:hover { border-color: rgba(0,229,255,.45); color: #e8eef6; }
+.lab3d__scene--active { background: rgba(0,229,255,.14); border-color: rgba(0,229,255,.65); color: #00e5ff; }
 .lab3d__reset {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: rgba(241, 245, 249, 0.7);
-  padding: 6px 14px;
-  border-radius: 999px;
-  font-size: 12px;
-  cursor: pointer;
-  white-space: nowrap;
+  background: transparent; border: 1px solid rgba(255,255,255,.16);
+  color: rgba(241,245,249,.7); padding: 6px 14px; border-radius: 999px;
+  font-size: 12px; cursor: pointer; white-space: nowrap;
 }
-.lab3d__reset:hover {
-  border-color: rgba(0, 229, 255, 0.5);
-  color: #00e5ff;
-}
+.lab3d__reset:hover { border-color: rgba(0,229,255,.5); color: #00e5ff; }
 
-.lab3d__error {
-  background: rgba(255, 82, 82, 0.12);
-  border: 1px solid rgba(255, 82, 82, 0.4);
-  color: #ff8a80;
-  padding: 8px 12px;
-  border-radius: 10px;
-  font-size: 13px;
-}
+.lab3d__error { background: rgba(255,82,82,.12); border: 1px solid rgba(255,82,82,.4); color: #ff8a80; padding: 8px 12px; border-radius: 10px; font-size: 13px; }
 
-/* 主区：3D 视口 + 步骤面板 */
-.lab3d__main {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
-  gap: 14px;
-  flex: 1;
-  min-height: 480px;
-}
+.lab3d__main { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(320px,1fr); gap: 14px; flex: 1; min-height: 480px; }
 
+/* 3D 视口 */
 .lab3d__viewport {
-  position: relative;
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid rgba(0, 229, 255, 0.18);
+  position: relative; border-radius: 16px; overflow: hidden;
+  border: 1px solid rgba(0,229,255,.18);
   background: radial-gradient(circle at 50% 30%, #101c33 0%, #070d1a 70%);
   min-height: 460px;
 }
-.lab3d__hint {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-  font-size: 11px;
-  color: rgba(200, 220, 240, 0.6);
-  background: rgba(6, 12, 24, 0.72);
-  padding: 5px 10px;
-  border-radius: 8px;
-  pointer-events: none;
+.lab3d__viewtag {
+  position: absolute; top: 12px; left: 12px; font-size: 12px; font-weight: 600;
+  color: #00e5ff; background: rgba(6,12,24,.72); padding: 5px 11px; border-radius: 8px; pointer-events: none;
 }
+.lab3d__hint {
+  position: absolute; left: 12px; bottom: 12px; font-size: 11px;
+  color: rgba(200,220,240,.6); background: rgba(6,12,24,.72);
+  padding: 5px 10px; border-radius: 8px; pointer-events: none;
+}
+.lab3d__effect-tag {
+  position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+  font-size: 12px; font-weight: 600; color: #fff; background: rgba(6,12,24,.82);
+  border: 1px solid #ff5252; padding: 6px 16px; border-radius: 999px;
+  pointer-events: none; animation: lab3dPulse 1s ease-in-out infinite alternate;
+}
+@keyframes lab3dPulse { from{box-shadow:0 0 8px rgba(255,82,82,.3)} to{box-shadow:0 0 20px rgba(255,82,82,.7)} }
 
 /* 器材旁操作气泡 */
 .lab3d__bubble {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  width: 250px;
-  background: rgba(6, 12, 24, 0.96);
-  border: 1px solid rgba(0, 229, 255, 0.55);
-  border-radius: 12px;
-  padding: 8px;
-  z-index: 20;
-  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.65), 0 0 18px rgba(0, 229, 255, 0.15);
-  animation: lab3dBubbleIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  position: absolute; transform: translate(-50%,-50%); width: 250px;
+  background: rgba(6,12,24,.96); border: 1px solid rgba(0,229,255,.55);
+  border-radius: 12px; padding: 8px; z-index: 20;
+  box-shadow: 0 10px 34px rgba(0,0,0,.65), 0 0 18px rgba(0,229,255,.15);
+  animation: lab3dBubbleIn .22s cubic-bezier(.22,1,.36,1);
 }
-@keyframes lab3dBubbleIn {
-  from { opacity: 0; transform: translate(-50%, -46%) scale(0.92); }
-  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-}
+@keyframes lab3dBubbleIn { from{opacity:0;transform:translate(-50%,-46%) scale(.92)} to{opacity:1;transform:translate(-50%,-50%) scale(1)} }
 .lab3d__bubble-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 12px;
-  font-weight: 600;
-  color: #00e5ff;
-  padding: 2px 4px 8px;
-  border-bottom: 1px solid rgba(0, 229, 255, 0.14);
-  margin-bottom: 6px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; font-weight: 600; color: #00e5ff; padding: 2px 4px 8px;
+  border-bottom: 1px solid rgba(0,229,255,.14); margin-bottom: 6px;
 }
-.lab3d__bubble-x {
-  background: transparent;
-  border: none;
-  color: rgba(232, 238, 246, 0.55);
-  font-size: 17px;
-  line-height: 1;
-  cursor: pointer;
-  padding: 0 3px;
-}
+.lab3d__bubble-x { background: transparent; border: none; color: rgba(232,238,246,.55); font-size: 17px; line-height: 1; cursor: pointer; padding: 0 3px; }
 .lab3d__bubble-x:hover { color: #fff; }
 .lab3d__bubble-opt {
-  display: block;
-  width: 100%;
-  text-align: left;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: rgba(232, 238, 246, 0.85);
-  border-radius: 8px;
-  padding: 8px 10px;
-  font-size: 12px;
-  line-height: 1.45;
-  margin-bottom: 5px;
-  cursor: pointer;
-  transition: all 0.18s;
+  display: block; width: 100%; text-align: left; background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.1); color: rgba(232,238,246,.85);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.45;
+  margin-bottom: 5px; cursor: pointer; transition: all .18s;
 }
 .lab3d__bubble-opt:last-child { margin-bottom: 0; }
-.lab3d__bubble-opt:hover:not(:disabled) {
-  background: rgba(0, 229, 255, 0.1);
-  border-color: rgba(0, 229, 255, 0.5);
-  color: #fff;
-}
-.lab3d__bubble-opt:disabled { opacity: 0.5; cursor: wait; }
+.lab3d__bubble-opt:hover:not(:disabled) { background: rgba(0,229,255,.1); border-color: rgba(0,229,255,.5); color: #fff; }
+.lab3d__bubble-opt:disabled { opacity: .5; cursor: wait; }
 
-/* 引导提示 */
-.lab3d__guide {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: rgba(0, 229, 255, 0.85);
-  background: rgba(0, 229, 255, 0.07);
-  border: 1px dashed rgba(0, 229, 255, 0.3);
-  border-radius: 10px;
-  padding: 10px 12px;
-  margin-top: 4px;
-}
-.lab3d__guide-icon { font-size: 18px; }
-.lab3d__effect-tag {
-  position: absolute;
-  top: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 12px;
-  font-weight: 600;
-  color: #fff;
-  background: rgba(6, 12, 24, 0.82);
-  border: 1px solid #ff5252;
-  padding: 6px 16px;
-  border-radius: 999px;
-  pointer-events: none;
-  animation: lab3dPulse 1s ease-in-out infinite alternate;
-}
-@keyframes lab3dPulse {
-  from { box-shadow: 0 0 8px rgba(255, 82, 82, 0.3); }
-  to { box-shadow: 0 0 20px rgba(255, 82, 82, 0.7); }
-}
-
-/* 步骤面板 */
+/* 右侧面板 */
 .lab3d__panel {
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  overflow-y: auto;
-  max-height: 560px;
+  background: rgba(255,255,255,.025); border: 1px solid rgba(255,255,255,.08);
+  border-radius: 16px; padding: 16px; display: flex; flex-direction: column;
+  gap: 10px; overflow-y: auto; max-height: 620px;
 }
-.lab3d__empty {
-  color: rgba(232, 238, 246, 0.5);
-  font-size: 13px;
-  padding: 24px 0;
-  text-align: center;
-}
-.lab3d__progress {
-  font-size: 12px;
-  color: rgba(0, 229, 255, 0.9);
-  font-weight: 600;
-}
-.lab3d__bar {
-  margin-top: 6px;
-  height: 4px;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 4px;
-  overflow: hidden;
-}
-.lab3d__bar > div {
-  height: 100%;
-  background: linear-gradient(90deg, #00e5ff, #7c4dff);
-  border-radius: 4px;
-  transition: width 0.4s ease;
-}
-.lab3d__title {
-  font-size: 15px;
-  font-weight: 600;
-  color: #e8eef6;
-  margin: 2px 0 0;
-}
-.lab3d__desc {
-  font-size: 13px;
-  line-height: 1.65;
-  color: rgba(232, 238, 246, 0.72);
-  margin: 0;
-}
-.lab3d__start {
-  margin-top: 6px;
-  background: linear-gradient(135deg, rgba(0, 229, 255, 0.9), rgba(124, 77, 255, 0.9));
-  color: #04121c;
-  border: none;
-  border-radius: 10px;
-  padding: 10px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.lab3d__start:hover { filter: brightness(1.1); }
+.lab3d__empty { color: rgba(232,238,246,.5); font-size: 13px; padding: 24px 0; text-align: center; }
+.lab3d__progress { font-size: 12px; color: rgba(0,229,255,.9); font-weight: 600; }
+.lab3d__bar { margin-top: 6px; height: 4px; background: rgba(255,255,255,.08); border-radius: 4px; overflow: hidden; }
+.lab3d__bar > div { height: 100%; background: linear-gradient(90deg,#00e5ff,#7c4dff); border-radius: 4px; transition: width .4s ease; }
+.lab3d__title { font-size: 15px; font-weight: 600; color: #e8eef6; margin: 2px 0 0; }
+.lab3d__desc { font-size: 13px; line-height: 1.65; color: rgba(232,238,246,.72); margin: 0; }
 
-.lab3d__options {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 4px;
+/* ② 参数控制 */
+.lab3d__controls { background: rgba(0,229,255,.04); border: 1px solid rgba(0,229,255,.14); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 9px; }
+.lab3d__controls-title { font-size: 12px; font-weight: 600; color: #00e5ff; }
+.lab3d__control { display: flex; flex-direction: column; gap: 5px; }
+.lab3d__control-label { font-size: 11px; color: rgba(232,238,246,.7); }
+.lab3d__range-row { display: flex; align-items: center; gap: 10px; }
+.lab3d__range-row input[type=range] { flex: 1; accent-color: #00e5ff; }
+.lab3d__range-val { min-width: 46px; text-align: right; font-size: 12px; color: #00e5ff; font-variant-numeric: tabular-nums; }
+.lab3d__choice { display: flex; gap: 6px; }
+.lab3d__choice-btn { flex: 1; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); color: rgba(232,238,246,.7); border-radius: 7px; padding: 5px 0; font-size: 12px; cursor: pointer; transition: all .18s; }
+.lab3d__choice-btn:hover { border-color: rgba(0,229,255,.45); }
+.lab3d__choice-btn--on { background: rgba(0,229,255,.16); border-color: rgba(0,229,255,.6); color: #00e5ff; }
+
+/* 执行 / 求助按钮 */
+.lab3d__execute {
+  background: linear-gradient(135deg, rgba(0,229,255,.92), rgba(124,77,255,.92));
+  color: #04121c; border: none; border-radius: 10px; padding: 10px;
+  font-size: 13px; font-weight: 700; cursor: pointer;
 }
-.lab3d__option {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  text-align: left;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: rgba(232, 238, 246, 0.85);
-  border-radius: 10px;
-  padding: 10px 12px;
-  font-size: 13px;
-  line-height: 1.5;
-  cursor: pointer;
-  transition: all 0.2s;
+.lab3d__execute:hover:not(:disabled) { filter: brightness(1.1); }
+.lab3d__execute:disabled { opacity: .5; cursor: wait; }
+.lab3d__ask {
+  background: rgba(168,85,247,.1); border: 1px dashed rgba(168,85,247,.5);
+  color: #ce93d8; border-radius: 10px; padding: 9px; font-size: 12.5px; cursor: pointer; transition: all .2s;
 }
-.lab3d__option:hover:not(:disabled) {
-  background: rgba(0, 229, 255, 0.08);
-  border-color: rgba(0, 229, 255, 0.5);
-}
-.lab3d__option:disabled { opacity: 0.5; cursor: wait; }
-.lab3d__thinking {
-  font-size: 12px;
-  color: rgba(0, 229, 255, 0.75);
-  padding: 6px 10px;
-  animation: lab3dBlink 1.2s ease-in-out infinite alternate;
-}
-@keyframes lab3dBlink {
-  from { opacity: 0.55; }
-  to { opacity: 1; }
-}
-.lab3d__option-tag {
-  flex: 0 0 auto;
-  width: 20px;
-  height: 20px;
-  display: grid;
-  place-items: center;
-  border-radius: 6px;
-  background: rgba(0, 229, 255, 0.14);
-  color: #00e5ff;
-  font-size: 11px;
-  font-weight: 700;
-}
+.lab3d__ask:hover:not(:disabled) { background: rgba(168,85,247,.18); }
+.lab3d__ask:disabled { opacity: .5; cursor: wait; }
+.lab3d__thinking { font-size: 12px; color: rgba(0,229,255,.75); animation: lab3dBlink 1.2s ease-in-out infinite alternate; }
+@keyframes lab3dBlink { from{opacity:.55} to{opacity:1} }
 
 /* 判定结果 */
-.lab3d__result {
-  margin-top: 6px;
-  background: rgba(6, 12, 24, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.lab3d__result-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 14px;
-  font-weight: 700;
-}
-.lab3d__score {
-  font-size: 12px;
-  color: rgba(232, 238, 246, 0.6);
-  font-weight: 500;
-}
-.lab3d__consequence,
-.lab3d__correction,
-.lab3d__accum {
-  font-size: 12.5px;
-  line-height: 1.6;
-  margin: 0;
-  color: rgba(232, 238, 246, 0.82);
-}
-.lab3d__correction { color: #a5d6a7; }
-.lab3d__accum { color: #ffb74d; }
-.lab3d__next {
-  align-self: flex-start;
-  background: rgba(0, 229, 255, 0.14);
-  border: 1px solid rgba(0, 229, 255, 0.5);
-  color: #00e5ff;
-  border-radius: 8px;
-  padding: 7px 16px;
-  font-size: 12px;
-  cursor: pointer;
-}
-.lab3d__next:hover { background: rgba(0, 229, 255, 0.22); }
+.lab3d__result { background: rgba(6,12,24,.55); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 7px; }
+.lab3d__result-head { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 700; }
+.lab3d__score { font-size: 12px; color: rgba(232,238,246,.6); font-weight: 500; }
+.lab3d__behavior { font-size: 11.5px; color: rgba(232,238,246,.5); margin: 0; line-height: 1.5; }
+.lab3d__consequence { font-size: 12.5px; line-height: 1.6; color: rgba(232,238,246,.82); margin: 0; }
+.lab3d__next { align-self: flex-start; background: rgba(0,229,255,.14); border: 1px solid rgba(0,229,255,.5); color: #00e5ff; border-radius: 8px; padding: 7px 16px; font-size: 12px; cursor: pointer; }
+.lab3d__next:hover { background: rgba(0,229,255,.22); }
 
-/* 窄屏：视口在上、面板在下 */
+/* AI 纠错 / 引导浮层卡片 */
+.lab3d__ai-card { background: rgba(124,77,255,.1); border: 1px solid rgba(168,85,247,.45); border-radius: 12px; padding: 12px; animation: lab3dBubbleIn .25s ease; }
+.lab3d__ai-card--warn { background: rgba(255,82,82,.1); border-color: rgba(255,82,82,.55); }
+.lab3d__ai-card--guide { background: rgba(0,229,255,.08); border-color: rgba(0,229,255,.45); }
+.lab3d__ai-head { font-size: 13px; font-weight: 700; color: #ce93d8; margin-bottom: 6px; }
+.lab3d__ai-card--warn .lab3d__ai-head { color: #ff8a80; }
+.lab3d__ai-card--guide .lab3d__ai-head { color: #00e5ff; }
+.lab3d__ai-advice { font-size: 12.5px; line-height: 1.6; color: rgba(232,238,246,.9); margin: 0; white-space: pre-line; }
+.lab3d__ai-reason { font-size: 11.5px; line-height: 1.55; color: rgba(232,238,246,.55); margin: 6px 0 0; }
+
 @media (max-width: 900px) {
   .lab3d__main { grid-template-columns: 1fr; }
   .lab3d__viewport { min-height: 340px; }

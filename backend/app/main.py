@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from app.api.v1 import (assignment, auth, avatar, cases, coach, companion, dashboard, docs,
-                        feedback, meta, org, profile, quiz, report, risk_point, rules,
+                        feedback, lab3d, meta, org, profile, quiz, report, risk_point, rules,
                         scenario, scan, scene_system, sensor, simulation, system, telemetry, tts,
                         vision)
 from app.config import settings
@@ -128,6 +128,7 @@ api_v1 = [
     feedback.router,
     sensor.router,
     vision.router,
+    lab3d.router,
     tts.router,
     telemetry.router,
 ]

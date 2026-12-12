@@ -117,6 +117,10 @@ export const resolveFeedback = (recordId, action) => client.post(`/feedback/${re
 // 数据反哺洞察（E 方案）：采集总量 / 误判数 / 等级分布 / Top 误判关键词（教师/管理员）
 export const getFeedbackInsights = () => client.get('/feedback/insights')
 
+// 3D 实验室：参数化判定 + AI 犯规提醒 + 下一步引导
+export const evaluateLab3D = (payload) => client.post('/lab3d/evaluate', payload)
+export const guideLab3D = (payload) => client.post('/lab3d/guide', payload)
+
 // 统一解包辅助：响应拦截器已把 {code,message,data} 解包为 body.data，
 // 但不同接口 data 形态不一（数组 / {list,total} / {items}），历史代码出现过
 // d / d.data 混写。统一复用 asList / asData，避免按字段名猜测、防止该问题复发。

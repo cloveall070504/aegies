@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { asList } from '../../api/client'
 import { listScenes, getSceneSteps } from '../../api/scenes'
-import { simulateStep } from '../../api/index'
+import { evaluateLab3D, guideLab3D } from '../../api/index'
 import useDigitalHumanStore from '../../store/digitalHumanStore'
 import Lab3DScene from '../../components/Lab3DScene'
 import '../../styles/lab3d.css'
@@ -14,49 +14,47 @@ const FOCUS_LABEL = {
   tube: '试管架', ppe: '防护用品', burette: '滴定管',
 }
 
-// 器材 → 该器材对应的操作短语（用于生成气泡里的可点操作）
-// 每条操作文本会直接作为「行为描述」送进规则引擎判定，保证判定口径不变。
-const FOCUS_ACTIONS = {
-  ppe: [
-    { label: '穿戴完整防护（实验服+护目镜+手套）', text: '穿戴完整PPE：穿实验服、戴护目镜和一次性手套，扎好长发和袖口' },
-    { label: '只穿实验服，护目镜放头顶、不戴手套', text: '只穿实验服，护目镜戴在头顶备着，手套觉得闷先不戴' },
-    { label: '穿日常衣服直接开始实验', text: '不穿实验服，直接穿日常衣服进入实验室操作' },
+// 每个步骤对应一组「器材操作」，学生点击器材后弹出该步能做的操作
+// action 对应后端 _behavior_from_params 的分支
+const STEP_ACTIONS = {
+  set_ppe: [
+    { label: '穿戴完整防护', action: 'set_ppe', params: { ppe_gown: true, ppe_goggles: true, ppe_gloves: true } },
+    { label: '只穿实验服', action: 'set_ppe', params: { ppe_gown: true, ppe_goggles: false, ppe_gloves: false } },
+    { label: '日常衣服直接上', action: 'set_ppe', params: { ppe_gown: false } },
   ],
-  beaker: [
-    { label: '酸入水：沿壁缓慢倒入并搅拌', text: '戴手套，将浓硫酸沿烧杯壁缓慢倒入水中，边倒边用玻璃棒搅拌' },
-    { label: '水入酸：把水倒进浓硫酸', text: '把水直接倒入浓硫酸里，省事' },
-    { label: '在量筒里直接混合，不搅拌', text: '直接用量筒倾倒混合浓硫酸和水，不用玻璃棒搅拌' },
+  take_reagent: [
+    { label: '酸入水 + 搅拌', action: 'take_reagent', params: { dilution_order: 'acid_to_water', stirring: true } },
+    { label: '水入酸', action: 'take_reagent', params: { dilution_order: 'water_to_acid' } },
+    { label: '量筒混合不搅拌', action: 'take_reagent', params: { dilution_order: 'acid_to_water', stirring: false } },
   ],
-  burner: [
-    { label: '先预热再集中用外焰加热', text: '液体不超过三分之一，管口朝向无人区，先预热试管再集中用外焰加热' },
-    { label: '装太满直接大火烧底部', text: '试管装了四分之三液体，快速直接用酒精灯外焰烧试管底部' },
-    { label: '试管口朝向自己观察', text: '加热试管时把管口对着自己方便观察反应颜色变化' },
+  heat_tube: [
+    { label: '少装液 + 预热 + 外焰', action: 'heat_tube', params: { tube_fill_ratio: 0.25, flame_size: 'medium', preheat: true, tube_direction: 'away' } },
+    { label: '满装液 + 大火直烧', action: 'heat_tube', params: { tube_fill_ratio: 0.8, flame_size: 'large', preheat: false, tube_direction: 'away' } },
+    { label: '管口朝向自己', action: 'heat_tube', params: { tube_fill_ratio: 0.3, flame_size: 'medium', preheat: true, tube_direction: 'self' } },
   ],
-  reagent: [
-    { label: '标签朝手心规范取用', text: '取用腐蚀性试剂时标签朝手心，缓慢倾倒并立即盖好瓶塞' },
-    { label: '标签朝外随意倾倒', text: '取用浓硫酸时不看标签，随意倾倒试剂，瓶塞随手放在实验台上' },
+  extinguish: [
+    { label: '灯帽盖灭并确认', action: 'extinguish', params: { extinguish_method: 'cap' } },
+    { label: '用嘴吹灭', action: 'extinguish', params: { extinguish_method: 'blow' } },
+    { label: '放着不管直接走', action: 'extinguish', params: { extinguish_method: 'leave' } },
   ],
-  tube: [
-    { label: '装液不过三分之一并远离人', text: '试管装液不超过三分之一，管口朝向无人区再加热' },
-    { label: '装三分之二后直接加热', text: '试管装了三分之二液体后直接用酒精灯加热' },
-  ],
-  burette: [
-    { label: '润洗、装液、赶气泡后规范滴定', text: '滴定管先用标准液润洗，装液后赶尽尖嘴气泡，再规范滴定与读数' },
-    { label: '不润洗直接装液滴定', text: '滴定管不润洗直接装液，尖嘴有气泡也开始滴定' },
+  waste: [
+    { label: '中和后倒废液桶', action: 'waste', params: { waste_method: 'proper' } },
+    { label: '全倒下水道', action: 'waste', params: { waste_method: 'drain' } },
+    { label: '倒回原瓶', action: 'waste', params: { waste_method: 'back_to_bottle' } },
   ],
 }
 
-// 器材通用操作（当某器材没有专属动作时的兜底）
-const GENERIC_ACTIONS = [
-  { label: '按规范操作', text: '按实验规范正确操作该器材' },
-  { label: '随意快速操作', text: '不按规范，随意快速操作该器材' },
-]
+// 器材 key → 该器材对应的操作类别（点器材时弹哪组操作）
+const FOCUS_STAGE = {
+  ppe: 'set_ppe', beaker: 'take_reagent', reagent: 'take_reagent',
+  burner: 'extinguish', tube: 'heat_tube', burette: 'take_reagent',
+}
 
 function inferFocus(text = '') {
   if (/PPE|护目镜|实验服|手套|防护/.test(text)) return 'ppe'
   if (/滴定管|润洗|赶气泡|读数/.test(text)) return 'burette'
   if (/试管|管口|装液/.test(text)) return 'tube'
-  if (/酒精灯|加热|预热|外焰|熄灭/.test(text)) return 'burner'
+  if (/酒精灯|灯帽|吹灭|加热|预热/.test(text)) return 'burner'
   if (/浓硫酸|试剂|取用|倾倒/.test(text)) return 'reagent'
   if (/烧杯|稀释|溶解|定容/.test(text)) return 'beaker'
   return ''
@@ -73,45 +71,69 @@ function inferEffect(level, consequence = '') {
   return 'none'
 }
 
+// 默认参数（学生可用滑块实时调节）
+const DEFAULT_PARAMS = {
+  reagent_volume: 20,
+  tube_fill_ratio: 0.3,
+  flame_size: 'small',
+  ppe_gown: false,
+  ppe_goggles: false,
+  ppe_gloves: false,
+  dilution_order: 'acid_to_water',
+  stirring: true,
+  preheat: true,
+  tube_direction: 'away',
+  extinguish_method: 'cap',
+  waste_method: 'proper',
+}
+
+// 滑块定义：不同实验阶段显示不同的控制项
+const SLIDER_DEFS = {
+  reagent_volume: { label: '试剂用量', min: 5, max: 50, step: 5, unit: 'mL', kind: 'range' },
+  tube_fill_ratio: { label: '试管装液', min: 0.1, max: 0.9, step: 0.05, unit: '', kind: 'ratio' },
+  flame_size: { label: '火焰大小', options: [['off', '熄'], ['small', '小'], ['medium', '中'], ['large', '大']], kind: 'choice' },
+}
+
 export default function Lab3D() {
   const [scenes, setScenes] = useState([])
-  const [sceneId, setSceneId] = useState('chem_lab')
+  const [sceneId, setSceneId] = useState('')
   const [steps, setSteps] = useState([])
   const [stepIndex, setStepIndex] = useState(0)
-  const [history, setHistory] = useState([])
+  const [params, setParams] = useState(DEFAULT_PARAMS)
   const [result, setResult] = useState(null)
+  const [aiCard, setAiCard] = useState(null) // {title, advice, reason, mustWarn}
   const [effect, setEffect] = useState('none')
   const [loading, setLoading] = useState(false)
+  const [guiding, setGuiding] = useState(false)
   const [error, setError] = useState('')
-  const [bubble, setBubble] = useState(null) // { key, x, y, actions }
+  const [bubble, setBubble] = useState(null)
+  const [history, setHistory] = useState([])
   const [started, setStarted] = useState(false)
   const { speak } = useDigitalHumanStore()
   const effectTimer = useRef(null)
   const viewportRef = useRef(null)
 
-  // 拉取场景列表
+  // 拉取实验列表
   useEffect(() => {
     listScenes().then((d) => {
       const list = asList(d)
       setScenes(list)
-      if (list.length && !list.find((s) => s.scene_code === sceneId)) {
-        setSceneId(list[0].scene_code)
-      }
+      if (list.length) setSceneId((cur) => cur || list[0].scene_code)
     }).catch((e) => setError(e.message))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // 拉取当前场景步骤
+  // 切换实验 → 拉取步骤、重置状态
   useEffect(() => {
     if (!sceneId) return
     getSceneSteps(sceneId).then((d) => {
-      const s = (d && d.steps) || asList(d)
-      setSteps(s)
+      setSteps((d && d.steps) || asList(d))
       setStepIndex(0)
-      setHistory([])
+      setParams(DEFAULT_PARAMS)
       setResult(null)
+      setAiCard(null)
       setEffect('none')
       setBubble(null)
+      setHistory([])
       setStarted(false)
     }).catch((e) => setError(e.message))
   }, [sceneId])
@@ -120,78 +142,106 @@ export default function Lab3D() {
 
   const step = steps[stepIndex]
   const focus = useMemo(() => inferFocus((step?.step_text || '') + (step?.step_title || '')), [step])
+  const stage = focus ? FOCUS_STAGE[focus] : null
 
-  // 点击 3D 器材：在其旁弹出操作气泡（不再用右侧选择题）
+  const setParam = (key, value) => setParams((p) => ({ ...p, [key]: value }))
+
+  // 点击 3D 器材 → 弹出该器材在当前阶段可做的操作
   const onPickEquipment = useCallback((key, pos) => {
-    const actions = FOCUS_ACTIONS[key] || GENERIC_ACTIONS
+    const st = FOCUS_STAGE[key]
+    if (!st || !STEP_ACTIONS[st]) {
+      speak(`这是${FOCUS_LABEL[key] || key}，先看看这一步要做什么。`, { ms: 4500 })
+      return
+    }
     const rect = viewportRef.current?.getBoundingClientRect()
-    // 把鼠标屏幕坐标换算为视口内坐标，并做边界收敛
     const rawX = pos && rect ? pos.x - rect.left : (rect ? rect.width / 2 : 200)
     const rawY = pos && rect ? pos.y - rect.top : (rect ? rect.height / 2 : 200)
     const width = rect ? rect.width : 400
     const height = rect ? rect.height : 400
-    const x = Math.max(130, Math.min(width - 130, rawX))
-    const y = Math.max(90, Math.min(height - 120, rawY))
-    setBubble({ key, x, y, actions })
+    setBubble({
+      key,
+      x: Math.max(130, Math.min(width - 130, rawX)),
+      y: Math.max(90, Math.min(height - 130, rawY)),
+      stage: st,
+      actions: STEP_ACTIONS[st],
+    })
     setStarted(true)
-    // 跳到与该器材最相关的步骤，让旁白与步骤对齐
-    const idx = steps.findIndex((s) => inferFocus((s.step_text || '') + (s.step_title || '')) === key)
-    if (idx >= 0) { setStepIndex(idx); setResult(null); setEffect('none') }
-    speak(`这是${FOCUS_LABEL[key] || key}，在旁边选一个操作，我来告诉你后果。`, { ms: 5000 })
-  }, [steps, speak])
+    speak(`点击了${FOCUS_LABEL[key] || key}，选一个操作试试。`, { ms: 4000 })
+  }, [speak])
 
-  // 选择气泡里的操作 → 走规则引擎
-  const pickAction = useCallback(async (action) => {
+  // 执行操作 → 后端规则引擎判定 → AI 提醒 + 后果动画
+  const runAction = useCallback(async (action) => {
     if (!action || loading) return
     setLoading(true)
     setError('')
     setBubble(null)
+    const mergedParams = { ...params, ...(action.params || {}) }
+    if (action.params) setParams(mergedParams)
     try {
-      const res = await simulateStep(action.text, sceneId, history)
+      const res = await evaluateLab3D({
+        scene_id: sceneId,
+        step_index: stepIndex,
+        action: action.action,
+        params: mergedParams,
+        history,
+      })
       setResult(res)
-      setHistory((h) => [...h, action.text])
+      setAiCard(res.reminder)
+      setHistory((h) => [...h, res.behavior || action.label])
 
       const fx = inferEffect(res.level, res.consequence)
       setEffect(fx)
       clearTimeout(effectTimer.current)
       effectTimer.current = setTimeout(() => setEffect('none'), 4200)
 
-      const say = res.actor_reply || res.consequence || (res.level === 'none' ? '这一步操作规范，可以继续。' : '请注意这一步的风险。')
-      speak(say, { ms: 7000 })
+      // 数字人旁白（AI 提醒文案来自规则引擎结论）
+      speak(res.reminder?.speak || '这一步先这样。', { expression: res.reminder?.must_warn ? 'alert' : 'calm' })
     } catch (e) {
       setError(e.message)
     } finally {
       setLoading(false)
     }
-  }, [loading, sceneId, history, speak])
+  }, [loading, params, sceneId, stepIndex, history, speak])
+
+  // 「我该怎么办」→ AI 引导
+  const askGuide = useCallback(async () => {
+    if (guiding) return
+    setGuiding(true)
+    setError('')
+    try {
+      const g = await guideLab3D({ scene_id: sceneId, step_index: stepIndex, params, question: '下一步怎么做' })
+      setAiCard({ title: g.title, advice: g.suggestion || g.hint || g.speak, reason: g.hint, mustWarn: false, isGuide: true })
+      setResult(null)
+      speak(g.speak, { expression: 'focus' })
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setGuiding(false)
+    }
+  }, [guiding, sceneId, stepIndex, params, speak])
 
   const nextStep = () => {
-    setResult(null)
-    setEffect('none')
-    setBubble(null)
+    setResult(null); setAiCard(null); setEffect('none'); setBubble(null)
     setStepIndex((i) => Math.min(i + 1, steps.length - 1))
   }
 
   const restart = () => {
-    setStepIndex(0)
-    setHistory([])
-    setResult(null)
-    setEffect('none')
-    setBubble(null)
-    setStarted(false)
+    setStepIndex(0); setParams(DEFAULT_PARAMS); setResult(null); setAiCard(null)
+    setEffect('none'); setBubble(null); setHistory([]); setStarted(false)
   }
+
+  const sceneName = scenes.find((s) => s.scene_code === sceneId)?.name || '实验'
 
   return (
     <div className="lab3d">
-      <div className="lab3d__toolbar">
+      {/* 步骤1：确定做什么实验 */}
+      <div className="lab3d__setup">
+        <span className="lab3d__setup-label">① 选择实验</span>
         <div className="lab3d__scenes">
           {scenes.map((s) => (
-            <button
-              key={s.scene_code}
-              type="button"
+            <button key={s.scene_code} type="button"
               className={`lab3d__scene${sceneId === s.scene_code ? ' lab3d__scene--active' : ''}`}
-              onClick={() => setSceneId(s.scene_code)}
-            >
+              onClick={() => setSceneId(s.scene_code)}>
               {s.name || s.scene_code}
             </button>
           ))}
@@ -202,22 +252,18 @@ export default function Lab3D() {
       {error && <div className="lab3d__error">{error}</div>}
 
       <div className="lab3d__main">
-        {/* 3D 视口：直接点击器材操作 */}
+        {/* 3D 视口：点击器材操作，参数实时驱动场景 */}
         <div className="lab3d__viewport" ref={viewportRef}>
-          <Lab3DScene
-            focus={focus}
-            effect={effect}
-            sceneKey={sceneId}
-            onPick={onPickEquipment}
-          />
-          <div className="lab3d__hint">🖱️ 拖动旋转 · 滚轮缩放 · 点击器材选操作</div>
+          <Lab3DScene focus={focus} effect={effect} sceneKey={sceneId} params={params} onPick={onPickEquipment} />
+          <div className="lab3d__viewtag">🧪 {sceneName}</div>
+          <div className="lab3d__hint">🖱️ 拖动旋转 · 滚轮缩放 · 点击器材操作</div>
           {effect !== 'none' && (
             <div className="lab3d__effect-tag" style={{ borderColor: LEVEL_COLOR[result?.level] || '#ff5252' }}>
               {result?.level === 'high' ? '⚠️ 危险后果演示' : '⚡ 风险演示'}
             </div>
           )}
 
-          {/* 器材旁的操作气泡 */}
+          {/* 器材旁操作气泡 */}
           {bubble && (
             <div className="lab3d__bubble" style={{ left: bubble.x, top: bubble.y }}>
               <div className="lab3d__bubble-head">
@@ -225,13 +271,7 @@ export default function Lab3D() {
                 <button type="button" className="lab3d__bubble-x" onClick={() => setBubble(null)}>×</button>
               </div>
               {bubble.actions.map((a, i) => (
-                <button
-                  type="button"
-                  key={i}
-                  className="lab3d__bubble-opt"
-                  disabled={loading}
-                  onClick={() => pickAction(a)}
-                >
+                <button type="button" key={i} className="lab3d__bubble-opt" disabled={loading} onClick={() => runAction(a)}>
                   {a.label}
                 </button>
               ))}
@@ -239,7 +279,7 @@ export default function Lab3D() {
           )}
         </div>
 
-        {/* 步骤说明 + 判定结果（选择题已移除） */}
+        {/* 右侧：步骤 + 参数控制 + AI 浮层 */}
         <div className="lab3d__panel">
           {!steps.length ? (
             <div className="lab3d__empty">正在加载实验步骤…</div>
@@ -247,19 +287,49 @@ export default function Lab3D() {
             <>
               <div className="lab3d__progress">
                 第 {stepIndex + 1} / {steps.length} 步
-                <div className="lab3d__bar">
-                  <div style={{ width: `${((stepIndex + 1) / steps.length) * 100}%` }} />
-                </div>
+                <div className="lab3d__bar"><div style={{ width: `${((stepIndex + 1) / steps.length) * 100}%` }} /></div>
               </div>
               <h3 className="lab3d__title">{step.step_title}</h3>
               <p className="lab3d__desc">{step.step_text}</p>
 
-              {!started && (
-                <div className="lab3d__guide">
-                  <span className="lab3d__guide-icon">👆</span>
-                  直接点击 3D 场景里的器材，在它旁边选择操作即可。
-                </div>
+              {/* 步骤2：参数控制（滑块实时调节） */}
+              <div className="lab3d__controls">
+                <div className="lab3d__controls-title">② 调节参数（场景实时变化）· 当前步骤：{stage || '观察'}</div>
+                {Object.entries(SLIDER_DEFS).map(([key, def]) => (
+                  <div className="lab3d__control" key={key}>
+                    <span className="lab3d__control-label">{def.label}</span>
+                    {def.kind === 'choice' ? (
+                      <div className="lab3d__choice">
+                        {def.options.map(([val, text]) => (
+                          <button type="button" key={val}
+                            className={`lab3d__choice-btn${params[key] === val ? ' lab3d__choice-btn--on' : ''}`}
+                            onClick={() => setParam(key, val)}>{text}</button>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="lab3d__range-row">
+                        <input type="range" min={def.min} max={def.max} step={def.step}
+                          value={params[key]} onChange={(e) => setParam(key, Number(e.target.value))} />
+                        <span className="lab3d__range-val">
+                          {def.kind === 'ratio' ? `${Math.round(params[key] * 100)}%` : `${params[key]}${def.unit}`}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {/* 执行当前步骤操作（用当前参数） */}
+              {stage && STEP_ACTIONS[stage] && (
+                <button type="button" className="lab3d__execute" disabled={loading} onClick={() => runAction(STEP_ACTIONS[stage][0])}>
+                  ▶ 使用当前参数执行本步
+                </button>
               )}
+
+              {/* AI 引导按钮 */}
+              <button type="button" className="lab3d__ask" disabled={guiding} onClick={askGuide}>
+                ❓ {guiding ? 'AI 正在思考…' : '我不知道下一步该怎么办'}
+              </button>
 
               {loading && <div className="lab3d__thinking">🔍 规则引擎正在分析这一步的风险…</div>}
 
@@ -270,17 +340,23 @@ export default function Lab3D() {
                     <span style={{ color: LEVEL_COLOR[result.level] }}>{LEVEL_LABEL[result.level]}</span>
                     <span className="lab3d__score">风险分 {result.risk_score}</span>
                   </div>
+                  <p className="lab3d__behavior">执行：{result.behavior}</p>
                   {result.consequence && <p className="lab3d__consequence">⚠️ {result.consequence}</p>}
-                  {result.correction && <p className="lab3d__correction">✅ {result.correction}</p>}
-                  {result.risk_accumulation?.level !== 'none' && (
-                    <p className="lab3d__accum">📌 前序隐患未消除，风险正在累积</p>
-                  )}
                   {stepIndex < steps.length - 1 && (
                     <button type="button" className="lab3d__next" onClick={nextStep}>下一步 →</button>
                   )}
                   {stepIndex === steps.length - 1 && (
                     <button type="button" className="lab3d__next" onClick={restart}>重新演练 ↻</button>
                   )}
+                </div>
+              )}
+
+              {/* AI 纠错 / 引导浮层卡片 */}
+              {aiCard && (
+                <div className={`lab3d__ai-card${aiCard.mustWarn ? ' lab3d__ai-card--warn' : ''}${aiCard.isGuide ? ' lab3d__ai-card--guide' : ''}`}>
+                  <div className="lab3d__ai-head">{aiCard.mustWarn ? '⚠️' : '💡'} {aiCard.title}</div>
+                  <p className="lab3d__ai-advice">{aiCard.advice}</p>
+                  {aiCard.reason && <p className="lab3d__ai-reason">原因：{aiCard.reason}</p>}
                 </div>
               )}
             </>
